@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Labs · 实践哥 MinLi — 能直接玩的 AI 实验作品</title>
+  <meta name="description" content="实践哥 Li 用 AI 做出来、能在浏览器里直接打开的作品：祈年 · 一殿藏千里、火焰山 · 牛魔、BiliPicks。" />
+  <meta name="theme-color" content="#0B0D12" />
+  <link rel="canonical" href="https://labs.minlibuilds.com/" />
+  <meta property="og:title" content="Labs · 实践哥 MinLi" />
+  <meta property="og:description" content="用 AI 做出来、能在浏览器里直接打开的作品，按时间倒序。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://labs.minlibuilds.com/" />
+  <meta property="og:site_name" content="实践哥 MinLi" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:image" content="https://minlibuilds.com/assets/labs/thousandyears.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@MinLiBuilds" />
+  <meta name="twitter:creator" content="@MinLiBuilds" />
+  <meta name="twitter:title" content="Labs · 实践哥 MinLi" />
+  <meta name="twitter:description" content="用 AI 做出来、能在浏览器里直接打开的作品，按时间倒序。" />
+  <meta name="twitter:image" content="https://minlibuilds.com/assets/labs/thousandyears.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="icon" type="image/png" href="/assets/favicon.png" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+</head>
+<body>
+  <div class="noise" aria-hidden="true"></div>
+  <div class="grid-floor" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="nav-brand" href="https://minlibuilds.com/">
+      <img class="brand-mark brand-avatar" src="/assets/avatar.jpg" alt="实践哥 MinLi" width="34" height="34" />
+      <span class="brand-text">实践哥<span class="brand-dot">MinLi</span></span>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="https://minlibuilds.com/">主页</a>
+      <a href="https://minlibuilds.com/posts/">文章</a>
+      <a href="/" aria-current="page">Labs</a>
+      <a href="https://minlibuilds.com/#contact" class="nav-cta">谈合作</a>
+    </nav>
+    <button class="nav-burger" id="navToggle" aria-label="打开菜单" aria-expanded="false">
+      <span></span><span></span>
+    </button>
+  </header>
+
+  <div class="mobile-drawer" id="mobileDrawer" hidden>
+    <a href="https://minlibuilds.com/">主页</a>
+    <a href="https://minlibuilds.com/posts/">文章</a>
+    <a href="/" aria-current="page">Labs</a>
+    <a href="https://minlibuilds.com/#contact" class="nav-cta">谈合作</a>
+  </div>
+
+  <main>
+    <section class="section" style="padding-bottom: clamp(48px, 8vw, 80px);">
+      <div class="section-head">
+        <span class="eyebrow">LABS · 实验作品</span>
+        <h1>用 AI 做出来，点开就能玩</h1>
+        <p class="section-desc">每一件都是让 AI 写代码、我看效果再改出来的，浏览器里直接打开，不用装任何东西。按时间倒序，新的在最上面。做的过程和踩的坑写在 <a class="text-link" href="https://x.com/MinLiBuilds" target="_blank" rel="noopener">X @MinLiBuilds</a>。</p>
+      </div>
+
+      <div class="post-list">
+        <a class="post-list-item" href="/thousandyears/">
+          <div class="item-body">
+            <div class="item-meta">
+              <time datetime="2026-11-25">2026-11-25</time>
+              <span>·</span>
+              <span>浏览器 3D · Three.js</span>
+            </div>
+            <h3>祈年 · 一殿藏千里</h3>
+            <p class="item-excerpt">一只乌鸦带路：从油画里的太阳飞到天坛祈年殿，推门进殿；殿心的九层宝塔钟报时、升塔、拆开机芯，里面藏着一只骑车的鹈鹕；最后飞进立起来的《千里江山图》。全部程序化建模，鼠标点哪里，乌鸦就飞到哪里。</p>
+            <span class="item-cta">labs.minlibuilds.com/thousandyears →</span>
+          </div>
+          <img class="item-thumb" src="/assets/labs/thousandyears.jpg" alt="祈年殿殿内：宝塔钟和立着的千里江山图围屏" loading="lazy" width="1200" height="675" />
+        </a>
+
+        <a class="post-list-item" href="/wukong/">
+          <div class="item-body">
+            <div class="item-meta">
+              <time datetime="2026-11-15">2026-11-15</time>
+              <span>·</span>
+              <span>浏览器游戏 · 魂系 Boss 战</span>
+            </div>
+            <h3>火焰山 · 牛魔</h3>
+            <p class="item-excerpt">悟空单挑牛魔王：轻击、重击、翻滚，牛魔王会现原形成大白牛冲过来。开场有过场动画，电脑和手机都能玩。</p>
+            <span class="item-cta">labs.minlibuilds.com/wukong →</span>
+          </div>
+          <img class="item-thumb" src="/assets/labs/wukong.jpg" alt="火焰山 · 牛魔 开场画面" loading="lazy" width="1200" height="510" />
+        </a>
+
+        <a class="post-list-item" href="/bili/">
+          <div class="item-body">
+            <div class="item-meta">
+              <time datetime="2026-11-08">2026-11-08</time>
+              <span>·</span>
+              <span>给孩子的 B 站精选</span>
+            </div>
+            <h3>BiliPicks · 从零到深度学习</h3>
+            <p class="item-excerpt">给五六年级孩子手选的 B 站视频：9 关成长路线、频道榜、AI 入门课，没有推荐算法。还有给电视和投影仪用的遥控器版。</p>
+            <span class="item-cta">labs.minlibuilds.com/bili →</span>
+          </div>
+          <img class="item-thumb" src="/assets/labs/bilipicks.jpg" alt="BiliPicks 首页" loading="lazy" width="1200" height="675" />
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <img class="brand-mark brand-avatar" src="/assets/avatar.jpg" alt="实践哥 MinLi" width="34" height="34" />
+        <div>
+          <strong>实践哥 MinLi</strong>
+          <span>不做概念党，只聊 AI 实战</span>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="https://minlibuilds.com/posts/">文章</a>
+        <a href="https://x.com/MinLiBuilds" target="_blank" rel="noopener">X / Twitter</a>
+        <a href="https://t.me/BuildsEveryThing" target="_blank" rel="noopener">Telegram</a>
+        <span class="footer-email">uslimin@gmail.com</span>
+        <a href="https://minlibuilds.com/#contact">商务合作</a>
+      </div>
+      <p class="footer-copy">© <span id="year"></span> MinLiBuilds · Built for practice, not slides.</p>
+    </div>
+  </footer>
+
+  <script src="/main.js"></script>
+</body>
+</html>
