@@ -1,0 +1,337 @@
+{
+  "schema_version": 1,
+  "pipeline_version": "0.1.0",
+  "generated_at": "2026-12-03T11:44:15Z",
+  "source": "bigquery",
+  "dataset": "bigquery-public-data.crypto_bitcoin",
+  "params": {
+    "as_of": "2026-12-03",
+    "cohort_start": "2009-01-01",
+    "cohort_end": "2012-01-01",
+    "dormancy_months": 120,
+    "window_months": 120,
+    "window_start": "2016-12-01",
+    "created_before": "2017-01-01",
+    "scope": "full",
+    "control_detail_min_sat": 1000000000
+  },
+  "has_control": true,
+  "last_complete_day": "2026-12-02",
+  "partial_last_month": true,
+  "build_info": {
+    "source": "bigquery",
+    "dataset": "bigquery-public-data.crypto_bitcoin",
+    "state_table": "btc_early_warning.old_outputs_state",
+    "built_at": "2026-12-03T09:10:01Z",
+    "state_rows": 5350156,
+    "state_bytes": 1309104827,
+    "jobs": [
+      {
+        "step": "build_state",
+        "bytes_processed": 488433868744,
+        "bytes_billed": 488434040832,
+        "sql_sha256": "bf70022f6776ee53d28d5c7af929540461f8a878514e2dec62ef32291895e73b"
+      }
+    ]
+  },
+  "verify": {
+    "source": "bigquery",
+    "dataset": "bigquery-public-data.crypto_bitcoin",
+    "checked_at": "2026-12-03T08:49:48Z",
+    "tables": {
+      "transactions": {
+        "table": "bigquery-public-data.crypto_bitcoin.transactions",
+        "table_type": "VIEW",
+        "modified": "2026-09-21T18:05:42Z"
+      },
+      "outputs": {
+        "table": "bigquery-public-data.crypto_bitcoin.outputs",
+        "table_type": "VIEW",
+        "modified": "2026-08-06T20:53:20Z"
+      },
+      "blocks": {
+        "table": "bigquery-public-data.crypto_bitcoin.blocks",
+        "table_type": "VIEW",
+        "modified": "2026-09-21T18:04:28Z"
+      }
+    },
+    "tip_height": 978595,
+    "tip_ts": "2026-12-03T08:23:07Z",
+    "tx_tip_height": 978595,
+    "tx_tip_ts": "2026-12-03T08:23:07Z",
+    "n_blocks": 978596,
+    "heights_contiguous_from_genesis": true,
+    "n_transactions": 1490833495,
+    "blocks_transaction_count": 1490833495,
+    "tx_rows_match_blocks": true,
+    "pruning": {
+      "transactions": {
+        "full_bytes": 98395010670,
+        "filtered_bytes": 63845942,
+        "pruning_works": true
+      },
+      "outputs": {
+        "full_bytes": 266854371036,
+        "filtered_bytes": 32256156,
+        "pruning_works": true
+      }
+    },
+    "lag_hours": 0.4,
+    "build_estimate_bytes": 488433868744
+  },
+  "export": {
+    "exported_at": "2026-12-03T09:10:07Z",
+    "tables": {
+      "agg_state": {
+        "rows": 12933,
+        "sql_sha256": "378ffa374caac9c27981515b47798eb4679dffec3f6edaa524e31c3932b6bd5c",
+        "bytes_billed": 337641472
+      },
+      "agg_daily": {
+        "rows": 6364,
+        "sql_sha256": "227e7a4c7a918c40d1fc33cc78d72e03e31863b6480b41185491226d32e8b23a",
+        "bytes_billed": 62914560
+      },
+      "tx_daily": {
+        "rows": 14304,
+        "sql_sha256": "33d824430424de82305bf3e6fa495c9d2bbe08b1f063cee46b59263e7cb314d6",
+        "bytes_billed": 430964736
+      },
+      "detail_cohort": {
+        "rows": 75219,
+        "sql_sha256": "39899e833d7ba938a8c981f562cd2c6b8d0cfca9b5dd769442aba53ef519951e",
+        "bytes_billed": 109051904
+      },
+      "detail_dormant_tx": {
+        "rows": 1953,
+        "sql_sha256": "cdbc0183be23e04280be58d34d766cab198b70701c9b9638642aa3e1af414fb8",
+        "bytes_billed": 156237824
+      },
+      "checks": {
+        "rows": 1,
+        "sql_sha256": "b45f223ef30c57e48768eb8f566eaf98f8a731027fce5025c043371c9a57bf29",
+        "bytes_billed": 567279616
+      },
+      "cohort_etl_crosstab": {
+        "rows": 6,
+        "sql_sha256": "dda282454cf95a29a483afbe507f9e342687e20523f184a2b537fe853f9c2e3d",
+        "bytes_billed": 141557760
+      },
+      "known_answers": {
+        "rows": 2,
+        "sql_sha256": "8ec2d550ee30dfe38ec508a0e86802c9c83dd4c7585e788ecfca6945c2a32ee2",
+        "bytes_billed": 952107008
+      },
+      "addr_spends": {
+        "rows": 75219,
+        "sql_sha256": "a6eb9ad44db6dc4b12c2f23898bf2b43f53fe3d5af0a95a7f3566f21fa8a07ea",
+        "bytes_billed": 633339904
+      }
+    }
+  },
+  "sql_fingerprints": {
+    "bigquery/00_verify_blocks.sql": "90789dfd925b175d47fcee7c3baf8911741b432ca0f4a64bd11bcc9a499b4bd2",
+    "bigquery/01_verify_transactions.sql": "3e4ebc4ad7845fec89ab54004510490eae098237f2160b0be94d73e8ed887c9c",
+    "bigquery/02_verify_counts.sql": "ef6ba82d58890ea0ccf8a6d505b0a406673a2d6af66ca10f7964208b3765c085",
+    "bigquery/10_build_state.sql": "c085c97d598c12391b7bb2d1ca0fb27a6945545298aac668ca2c6666c83a65fc",
+    "bigquery/30_addr_spends.sql": "7a37ea24e7902e8949edc8df272c3be29db4c05ecd5624e94e969bdc2fe2100e",
+    "bigquery/40_tail_tip.sql": "a6b7fb3ef371f9a6fe904a332de5fc77683a8f8c1629af405f799629a4190677",
+    "bigquery/41_tail_spends.sql": "4d71342ae26bc85cba71ac0b2dbaadecb89c1953262834ae1f06ed32212c9631",
+    "duckdb/10_stage_outputs.sql": "06b943937de1a5d69cf08b82e8f2a3deed5a8d2c13c132a2cc1fe7c0ddf67390",
+    "duckdb/11_stage_spends.sql": "571d8d2ef43a0de09afd0d7adeb0939fc2f47b573218c7793d7ac96dac8dc8aa",
+    "duckdb/12_build_state.sql": "3bf5eac2dca3908a0afbf16586e922ddea48425c92e1c5d3925a68c7b2af04fa",
+    "export/agg_daily.sql": "1bf823cb2cc70cb9de9a7e0af4dd1b4c09945112302ea2e713da10a1e6d66ad7",
+    "export/agg_state.sql": "d4010e7f740681aef6718bf6e0afed07cb4a48a56c9045ec5b24909e8ffaa26a",
+    "export/checks.sql": "416f8c4502d8f9f6554bbfe02d64fe4b9868e4b6853ba6a11b24a83a98984008",
+    "export/cohort_etl_crosstab.sql": "9842039aaad2ddb42afbf5c0a75500682ec207c8c603780943a5d8ed76146401",
+    "export/detail_cohort.sql": "f74161173b3132cc533e18770c697c40186d9f01d82829597ba1b6734410d769",
+    "export/detail_dormant_tx.sql": "5c57df60e316b7f95d9984f5c8aebe08e7cd7528d590da3c4f439928a1e6fb0a",
+    "export/known_answers.sql": "79efbd78e36d1e34e178af28ec1fe191eb4e3f4e5b07fa7bd2684ceed87f33c5",
+    "export/tx_daily.sql": "862b533a8c5518c947e40153bf153b270e1c0bf2f0a88d3159b67aa6bc909215"
+  },
+  "checks": [
+    {
+      "name": "汇总表与状态表的早期群体输出数一致",
+      "expected": 4907514,
+      "actual": 4907514,
+      "pass": true,
+      "note": ""
+    },
+    {
+      "name": "汇总表与状态表的早期群体总金额（聪）一致",
+      "expected": 32259015546750033,
+      "actual": 32259015546750033,
+      "pass": true,
+      "note": ""
+    },
+    {
+      "name": "逐日花费按月加总 = 月度花费（早期群体，完整月份）",
+      "expected": 0,
+      "actual": 0,
+      "pass": true,
+      "note": ""
+    },
+    {
+      "name": "输入级明细行数 = 逐日汇总的输出数（早期群体）",
+      "expected": 75219,
+      "actual": 75219,
+      "pass": true,
+      "note": ""
+    },
+    {
+      "name": "输入级明细金额 = 逐日汇总的金额（早期群体）",
+      "expected": 54903538127007,
+      "actual": 54903538127007,
+      "pass": true,
+      "note": ""
+    },
+    {
+      "name": "创世区块 coinbase：高度 0、50 BTC、P2PK、未花费",
+      "expected": [
+        0,
+        5000000000,
+        "p2pk",
+        null
+      ],
+      "actual": [
+        0,
+        5000000000,
+        "p2pk",
+        null
+      ],
+      "pass": true,
+      "note": ""
+    },
+    {
+      "name": "区块 9 coinbase 于 2009-01-12 在区块 170 被首笔转账花费",
+      "expected": [
+        9,
+        5000000000,
+        "p2pk",
+        "f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16",
+        170,
+        "2009-01-12"
+      ],
+      "actual": [
+        9,
+        5000000000,
+        "p2pk",
+        "f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16",
+        170,
+        "2009-01-12"
+      ],
+      "pass": true,
+      "note": ""
+    },
+    {
+      "name": "早期群体最小创建高度为 0",
+      "expected": 0,
+      "actual": 0,
+      "pass": true,
+      "note": ""
+    },
+    {
+      "name": "字节模式分类与 ETL 标签一致（早期群体）",
+      "expected": [],
+      "actual": [],
+      "pass": true,
+      "note": ""
+    },
+    {
+      "name": "数据源区块高度自 0 起连续无缺失",
+      "expected": true,
+      "actual": true,
+      "pass": true,
+      "note": ""
+    },
+    {
+      "name": "地址明细与输入级明细逐行对应",
+      "expected": [
+        75219,
+        0
+      ],
+      "actual": [
+        75219,
+        0
+      ],
+      "pass": true,
+      "note": ""
+    }
+  ],
+  "checks_passed": true,
+  "composition": [
+    {
+      "script_class": "p2pkh",
+      "coinbase": false,
+      "outputs": 4635737,
+      "btc": 312166238.711792,
+      "unspent_outputs": 608419,
+      "unspent_btc": 527788.11277276
+    },
+    {
+      "script_class": "p2pk",
+      "coinbase": true,
+      "outputs": 158887,
+      "btc": 7891633.2163789,
+      "unspent_outputs": 33834,
+      "unspent_btc": 1690915.99604356
+    },
+    {
+      "script_class": "p2pk",
+      "coinbase": false,
+      "outputs": 60158,
+      "btc": 2416320.98209882,
+      "unspent_outputs": 120,
+      "unspent_btc": 11434.40312003
+    },
+    {
+      "script_class": "p2pkh",
+      "coinbase": true,
+      "outputs": 52695,
+      "btc": 113350.15081757,
+      "unspent_outputs": 4449,
+      "unspent_btc": 1768.85182928
+    },
+    {
+      "script_class": "other",
+      "coinbase": false,
+      "outputs": 35,
+      "btc": 2612.40641305,
+      "unspent_outputs": 30,
+      "unspent_btc": 2609.42514329
+    },
+    {
+      "script_class": "other",
+      "coinbase": true,
+      "outputs": 2,
+      "btc": 0.0,
+      "unspent_outputs": 0,
+      "unspent_btc": 0.0
+    }
+  ],
+  "tail": {
+    "tip_height": 978611,
+    "tip_ts": "2026-12-03T11:35:14Z",
+    "queried_at": "2026-12-03T11:44:14Z",
+    "rows": 64,
+    "sql_sha256": "deccb71e9807bce301e1d832d933cd8f2c3b60b9ca4988c91b7f1b5a30ef220c",
+    "bytes_billed": 788529152
+  },
+  "has_address": true,
+  "counts": {
+    "months": 121,
+    "days": 3654,
+    "events": 89,
+    "activation_records": 25004,
+    "cohort_spending_tx_in_window": 18942,
+    "cohort_spent_outputs_in_window": 75219,
+    "tx_month_files": 121,
+    "tx_indexed": 20848
+  },
+  "public": {
+    "published_at": "2026-12-03T11:44:15Z",
+    "omitted": [
+      "csv/cohort_spends_window.csv"
+    ]
+  }
+}

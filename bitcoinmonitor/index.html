@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>比特币老币动向 · Bitcoin Early Warning Dashboard</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="viz-root">
+  <header class="page-head">
+    <h1>比特币老币动向</h1>
+    <p class="sub">老地址：名下有 2009–2011 年收到、之后一直没动过的比特币的地址。这些币第一次被转走，就算「被激活」。数据直接读自区块链，不看新闻、不看价格。</p>
+    <p class="sub" id="updated" aria-live="polite"></p>
+    <nav class="seg views" id="views" hidden aria-label="视图切换">
+      <button data-view="simple" class="on">概览</button>
+      <button data-view="detail">详细数据</button>
+    </nav>
+  </header>
+
+  <div id="empty" class="empty" hidden>
+    <h2>尚未生成数据</h2>
+    <p>本页面不内置任何示例或模拟数据。请先在项目根目录运行数据管线，生成真实链上统计结果：</p>
+    <pre>python -m btcew all        # 核实数据源 → 构建 → 导出 → 分析 → 报告
+python -m btcew serve      # 然后重新打开本页面</pre>
+    <p class="muted" id="empty-reason"></p>
+  </div>
+
+  <main id="app" hidden>
+    <section class="notice" id="banners"></section>
+
+    <div id="view-simple" hidden>
+      <section class="card hero" id="hero"></section>
+      <section class="tiles" id="s-tiles"></section>
+
+      <section class="card">
+        <div class="card-head">
+          <div><h2>每天被激活的老地址和 BTC 数量</h2><p class="muted" id="s-chart-sub"></p></div>
+          <div class="card-tools">
+            <div class="seg" id="s-span" role="group" aria-label="时间范围"><button data-d="30">近 30 天</button><button data-d="90" class="on">近 90 天</button><button data-d="365">近 1 年</button></div>
+          </div>
+        </div>
+        <div class="legend" id="s-legend"></div>
+        <div class="chart short" id="s-chart"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div><h2>激活记录</h2><p class="muted" id="s-rec-sub"></p></div>
+          <div class="card-tools">
+            <div class="seg" id="s-min" role="group" aria-label="金额筛选"><button data-min="0" class="on">全部</button><button data-min="1">1 BTC 以上</button><button data-min="50">50 BTC 以上</button></div>
+            <button class="ghost" id="s-rec-csv">导出 CSV</button>
+          </div>
+        </div>
+        <div id="s-records"></div>
+        <div class="card-tools left"><button class="ghost" id="s-more" hidden>显示更多</button></div>
+      </section>
+
+      <section class="card" id="s-top-card">
+        <div class="card-head">
+          <div><h2>最活跃的老地址</h2><p class="muted">只算这些地址上 2009–2011 年收到的币被转出的次数，不是地址的全部交易。</p></div>
+          <div class="card-tools">
+            <div class="seg" id="s-top-span" role="group" aria-label="时间范围"><button data-p="30">近 30 天</button><button data-p="365" class="on">近 1 年</button><button data-p="all">近 10 年</button></div>
+            <div class="seg" id="s-top-sort" role="group" aria-label="排序"><button data-s="tx" class="on">按次数</button><button data-s="btc">按金额</button></div>
+          </div>
+        </div>
+        <div class="table-wrap" id="s-top"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><div><h2>每年被激活的老地址</h2><p class="muted" id="s-year-sub"></p></div></div>
+        <div class="table-wrap" id="s-years"></div>
+      </section>
+
+      <p class="disclaimer">老币被动用，只说明有人用对应的私钥签了名，<strong>不等于私钥被破解</strong>。绝大多数情况是持有人自己在转移。本页只列出链上发生了什么，不猜原因。每条记录都可以点开，在第三方区块浏览器上核对。</p>
+    </div>
+
+    <div id="view-detail">
+    <div id="provenance" class="provenance" aria-live="polite"></div>
+
+    <section class="epistemic card">
+      <h2>怎么读这个页面</h2>
+      <div class="epi-grid">
+        <div><span class="tag tag-fact">事实</span><p>直接来自区块数据的计数：哪些输出在哪个区块被哪笔交易花费。每一行都附交易哈希和区块高度，可在任何区块浏览器或全节点上独立核对。</p></div>
+        <div><span class="tag tag-stat">统计异常</span><p>当前数值在历史分布中的位置（分位数、稳健 z 值）。它只说明「这在历史上少见」，不说明原因。</p></div>
+        <div><span class="tag tag-spec">推测</span><p>关于成因的任何解释（持有人整理钱包、交易所归集、遗产处置、私钥泄露或被破解……）。<strong>本系统不提供推测</strong>；老币移动本身不能证明私钥被破解，绝大多数移动只是持有人用自己的私钥签名。</p></div>
+      </div>
+      <details class="glossary">
+        <summary>名词解释：UTXO、P2PK、P2PKH、沉睡、消耗率</summary>
+        <dl>
+          <dt>UTXO（未花费的交易输出）</dt>
+          <dd>比特币没有「账户余额」。每笔交易会生成若干份「输出」，每份写明金额和花费条件；还没被花掉的输出就是 UTXO，可以理解成一张张还没用掉的钞票。一个地址的余额，就是它名下全部 UTXO 的金额之和。本页说「花费」，指某个 UTXO 被一笔新交易用掉。</dd>
+          <dt>锁定脚本</dt>
+          <dd>写在每份输出里的花费条件，规定谁能花这笔钱。P2PK 和 P2PKH 是两种最早的写法。</dd>
+          <dt>P2PK（付款到公钥）</dt>
+          <dd>锁定脚本里直接写着收款人的公钥。2009–2010 年的挖矿奖励基本都是这种。公钥从创建那一刻起就公开在链上，如果将来出现能从公钥反推私钥的手段（例如足够强的量子计算机），这类资产最先暴露，所以本页把它单独列出。</dd>
+          <dt>P2PKH（付款到公钥哈希）</dt>
+          <dd>常见的以 1 开头的地址。链上只写公钥的哈希值，公钥要到这笔钱被花费时才公开，比 P2PK 多一层保护。</dd>
+          <dt>早期群体</dt>
+          <dd>在固定时间段内创建的全部输出（正式口径是 2009–2011 年，以页面顶部显示的为准）。名单固定，不会新增，只会因为被花费而减少。</dd>
+          <dt>沉睡</dt>
+          <dd>一份输出从创建到被花费之间没有动过的时间。对照组是「沉睡满期后才被花费」的全部输出，用来判断早期群体的动静是否只是老币整体活跃的一部分。</dd>
+          <dt>消耗率</dt>
+          <dd>当月被花费的数量 ÷ 月初还剩的数量。</dd>
+        </dl>
+      </details>
+    </section>
+
+    <section class="filters" aria-label="筛选条件">
+      <div class="filter">
+        <span class="filter-label">时间范围</span>
+        <div class="seg" id="range-presets" role="group" aria-label="时间范围预设">
+          <button data-range="12">近 1 年</button>
+          <button data-range="36">近 3 年</button>
+          <button data-range="60">近 5 年</button>
+          <button data-range="0">全部</button>
+        </div>
+        <input type="month" id="range-from" aria-label="起始月份">
+        <span class="muted">至</span>
+        <input type="month" id="range-to" aria-label="结束月份">
+      </div>
+      <div class="filter">
+        <label class="filter-label" for="f-cls">锁定脚本</label>
+        <select id="f-cls">
+          <option value="ALL">全部类型</option>
+          <option value="p2pk">P2PK（公钥直接暴露）</option>
+          <option value="p2pkh">P2PKH（公钥哈希）</option>
+          <option value="other">其他</option>
+        </select>
+      </div>
+      <div class="filter">
+        <label class="filter-label" for="f-metric">指标</label>
+        <select id="f-metric">
+          <option value="btc">BTC 金额</option>
+          <option value="outputs">UTXO 数量</option>
+          <option value="tx">独立交易数</option>
+        </select>
+      </div>
+      <div class="filter">
+        <span class="filter-label">滚动窗口</span>
+        <div class="seg" id="win-presets" role="group" aria-label="滚动窗口">
+          <button data-win="7">7 天</button>
+          <button data-win="30">30 天</button>
+          <button data-win="90">90 天</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="tiles" id="tiles"></section>
+
+    <section class="card">
+      <div class="card-head">
+        <div><h2><span class="tag tag-fact">事实</span> 早期资产每月花费</h2><p class="muted" id="c1-sub"></p></div>
+        <div class="card-tools"><button class="ghost" data-table="c1">数据表</button><button class="ghost" data-csv="c1">导出 CSV</button><button class="ghost" data-reset="c1">重置缩放</button></div>
+      </div>
+      <div class="legend" id="c1-legend"></div>
+      <div class="chart" id="c1"></div>
+      <div class="table-wrap" id="c1-table" hidden></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div><h2><span class="tag tag-fact">事实</span> 月初剩余存量与当月消耗率</h2><p class="muted" id="c2-sub"></p></div>
+        <div class="card-tools"><button class="ghost" data-table="c2">数据表</button><button class="ghost" data-csv="c2">导出 CSV</button><button class="ghost" data-reset="c2">重置缩放</button></div>
+      </div>
+      <div class="two">
+        <div><h3 id="c2a-title">月初未花费存量</h3><div class="chart short" id="c2a"></div></div>
+        <div><h3 id="c2b-title">当月消耗率</h3><div class="chart short" id="c2b"></div></div>
+      </div>
+      <div class="table-wrap" id="c2-table" hidden></div>
+    </section>
+
+    <section class="card" id="control-card">
+      <div class="card-head">
+        <div><h2><span class="tag tag-fact">事实</span> 对照组：沉睡满期的全部 UTXO</h2><p class="muted" id="c3-sub"></p></div>
+        <div class="card-tools"><button class="ghost" data-table="c3">数据表</button><button class="ghost" data-csv="c3">导出 CSV</button><button class="ghost" data-reset="c3">重置缩放</button></div>
+      </div>
+      <div class="legend" id="c3-legend"></div>
+      <div class="two">
+        <div><h3 id="c3a-title">当月消耗率对比</h3><div class="chart short" id="c3a"></div></div>
+        <div><h3 id="c3b-title">每月花费对比</h3><div class="chart short" id="c3b"></div></div>
+      </div>
+      <div class="table-wrap" id="c3-table" hidden></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div><h2><span class="tag tag-stat">统计异常</span> 最近 7 / 30 / 90 天相对历史基线</h2><p class="muted" id="c4-sub"></p></div>
+        <div class="card-tools"><button class="ghost" data-csv="anomaly">导出 CSV</button></div>
+      </div>
+      <div class="table-wrap" id="anomaly-table"></div>
+      <p class="muted small" id="divergence"></p>
+      <h3 id="c4-title">滚动合计与历史分位线</h3>
+      <div class="legend" id="c4-legend"></div>
+      <div class="chart" id="c4"></div>
+      <div class="card-tools left"><button class="ghost" data-table="c4">数据表</button><button class="ghost" data-csv="c4">导出 CSV</button><button class="ghost" data-reset="c4">重置缩放</button></div>
+      <div class="table-wrap" id="c4-table" hidden></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div><h2><span class="tag tag-stat">统计异常</span> 逐日异常事件</h2><p class="muted" id="ev-sub"></p></div>
+        <div class="card-tools">
+          <div class="seg" id="ev-tabs" role="group"><button data-tab="events" class="on">异常日</button><button data-tab="largest">最大单笔交易</button></div>
+          <button class="ghost" data-csv="events">导出 CSV</button>
+        </div>
+      </div>
+      <div class="table-wrap tall" id="events-table"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div><h2><span class="tag tag-fact">事实</span> 交易详情查询</h2><p class="muted">输入交易哈希，查看它花费了哪些早期资产：每个输入的创建交易、创建区块高度、创建时间与花费时间。</p></div>
+      </div>
+      <form id="tx-form" class="tx-form">
+        <input id="tx-input" type="text" inputmode="latin" autocomplete="off" spellcheck="false" placeholder="64 位十六进制交易哈希（txid）" aria-label="交易哈希">
+        <button type="submit">查询</button>
+      </form>
+      <div id="tx-result"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><div><h2>数据来源、复现与下载</h2><p class="muted">下列信息足以让第三方用同样的查询脚本重跑并比对结果。</p></div></div>
+      <div id="repro"></div>
+    </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <p>btc-early-warning · MIT License · 图表库 Apache ECharts（本地副本）。本页面只读取同目录下由管线生成的数据文件，不含任何示例或模拟数据。</p>
+  </footer>
+</div>
+<script src="vendor/echarts.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
