@@ -485,8 +485,12 @@
   function renderHero() {
     const V = S.v, A = S.activity, box = $('#hero'), today = lday(new Date()), isToday = V.lastDay === today;
     const st = dayStat(V.lastDay), d = V.days[V.lastDay];
-    const upd = `数据更新到 ${dayName(V.lastDay)} ${ltime(V.through)}（区块高度 ${fmt(A.through.height)}）`;
-    $('#updated').textContent = upd + ` · 时间按你的本地时区显示（${Intl.DateTimeFormat().resolvedOptions().timeZone || '本地'}）`;
+    const mins = Math.max(0, Math.round((Date.now() - V.through) / 60000));
+    const ago = mins < 60 ? `${mins} 分钟前` : mins < 48 * 60 ? `${Math.round(mins / 60)} 小时前` : `${Math.round(mins / 1440)} 天前`;
+    const ub = $('#updated'); ub.hidden = false;
+    ub.replaceChildren(el('span', { class: 'dot' + (mins > 36 * 60 ? ' stale' : '') }), el('b', { text: `数据更新到 ${dayName(V.lastDay)} ${ltime(V.through)}` }),
+      el('span', { class: 'ago', text: `（${ago}）` }),
+      el('span', { class: 'more', text: `区块高度 ${fmt(A.through.height)} · 时区 ${Intl.DateTimeFormat().resolvedOptions().timeZone || '本地'}` }));
     const kids = [el('div', { class: 'day', text: isToday ? `今天 · ${dayName(V.lastDay)} · 截至 ${ltime(V.through)}` : `${dayName(V.lastDay)}（最新一天的数据，截至 ${ltime(V.through)}）` })];
     if (!st.addr) {
       kids.push(el('div', { class: 'big', text: '还没有老地址被激活' }));

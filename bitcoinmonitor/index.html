@@ -11,8 +11,8 @@
 <div class="viz-root">
   <header class="page-head">
     <h1>比特币老币动向</h1>
+    <div class="updated" id="updated" aria-live="polite" hidden></div>
     <p class="sub">老地址：名下有 2009–2011 年收到、之后一直没动过的比特币的地址。这些币第一次被转走，就算「被激活」。数据直接读自区块链，不看新闻、不看价格。</p>
-    <p class="sub" id="updated" aria-live="polite"></p>
     <nav class="seg views" id="views" hidden aria-label="视图切换">
       <button data-view="simple" class="on">概览</button>
       <button data-view="detail">详细数据</button>
@@ -31,9 +31,6 @@ python -m btcew serve      # 然后重新打开本页面</pre>
     <section class="notice" id="banners"></section>
 
     <div id="view-simple" hidden>
-      <section class="card hero" id="hero"></section>
-      <section class="tiles" id="s-tiles"></section>
-
       <section class="card">
         <div class="card-head">
           <div><h2>每天被激活的老地址和 BTC 数量</h2><p class="muted" id="s-chart-sub"></p></div>
@@ -44,6 +41,9 @@ python -m btcew serve      # 然后重新打开本页面</pre>
         <div class="legend" id="s-legend"></div>
         <div class="chart short" id="s-chart"></div>
       </section>
+
+      <section class="card hero" id="hero"></section>
+      <section class="tiles" id="s-tiles"></section>
 
       <section class="card">
         <div class="card-head">
