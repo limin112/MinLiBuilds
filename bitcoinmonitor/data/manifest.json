@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "pipeline_version": "0.1.0",
-  "generated_at": "2026-12-03T12:02:26Z",
+  "generated_at": "2026-12-03T12:34:49Z",
   "source": "bigquery",
   "dataset": "bigquery-public-data.crypto_bitcoin",
   "params": {
@@ -135,8 +135,8 @@
     "bigquery/02_verify_counts.sql": "ef6ba82d58890ea0ccf8a6d505b0a406673a2d6af66ca10f7964208b3765c085",
     "bigquery/10_build_state.sql": "c085c97d598c12391b7bb2d1ca0fb27a6945545298aac668ca2c6666c83a65fc",
     "bigquery/30_addr_spends.sql": "7a37ea24e7902e8949edc8df272c3be29db4c05ecd5624e94e969bdc2fe2100e",
-    "bigquery/40_tail_tip.sql": "a6b7fb3ef371f9a6fe904a332de5fc77683a8f8c1629af405f799629a4190677",
-    "bigquery/41_tail_spends.sql": "4d71342ae26bc85cba71ac0b2dbaadecb89c1953262834ae1f06ed32212c9631",
+    "bigquery/40_tail_tip.sql": "b2f54e322971501dcfc1e9ac4bbca2b7b78f2158be9da3a1cec97328a6efcc24",
+    "bigquery/41_tail_spends.sql": "cb731e5cabf72861f6ef441e09871c28337f22592d16fdbe143cf652a454b5a0",
     "duckdb/10_stage_outputs.sql": "06b943937de1a5d69cf08b82e8f2a3deed5a8d2c13c132a2cc1fe7c0ddf67390",
     "duckdb/11_stage_spends.sql": "571d8d2ef43a0de09afd0d7adeb0939fc2f47b573218c7793d7ac96dac8dc8aa",
     "duckdb/12_build_state.sql": "3bf5eac2dca3908a0afbf16586e922ddea48425c92e1c5d3925a68c7b2af04fa",
@@ -310,26 +310,29 @@
     }
   ],
   "tail": {
-    "tip_height": 978614,
-    "tip_ts": "2026-12-03T12:01:41Z",
-    "queried_at": "2026-12-03T12:02:25Z",
-    "rows": 64,
-    "sql_sha256": "d738617006a9572de724fc63ed8e07a77a70efbde9fd584c64ea99d645e9c46c",
-    "bytes_billed": 788529152
+    "as_of": "2026-12-03",
+    "tip_height": 978619,
+    "tip_ts": "2026-12-03T12:33:32Z",
+    "queried_at": "2026-12-03T12:34:48Z",
+    "rows": 77,
+    "new_rows": 13,
+    "since_height": 978612,
+    "sql_sha256": "65b3d50a0f6f44964f7129773561e6d4ebb4583d3beac83d3ce6a60cbe6b0b67",
+    "bytes_billed": 716177408
   },
   "has_address": true,
   "counts": {
     "months": 121,
     "days": 3654,
     "events": 89,
-    "activation_records": 25004,
+    "activation_records": 25005,
     "cohort_spending_tx_in_window": 18942,
     "cohort_spent_outputs_in_window": 75219,
     "tx_month_files": 121,
     "tx_indexed": 20848
   },
   "public": {
-    "published_at": "2026-12-03T12:02:26Z",
+    "published_at": "2026-12-03T12:34:50Z",
     "omitted": [
       "csv/cohort_spends_window.csv"
     ]
