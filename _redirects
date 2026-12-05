@@ -1,0 +1,2 @@
+/papertheatre /paperX/ 301
+/papertheatre/* /paperX/:splat 301
