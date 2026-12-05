@@ -2,11 +2,11 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<title>开源一个安徒生 IP 宇宙：角色只做一次，就能演一百个童话</title>
 <link rel="icon" href="data:,">
-<meta property="og:title" content="安徒生 IP 宇宙 · 纸上剧场">
-<meta property="og:description" content="一个能反复用的剪纸童话素材库，由 Step-5 照着 Skill 一路做出来，开源。">
+<meta property="og:title" content="开源一个安徒生 IP 宇宙 · 纸上剧场">
+<meta property="og:description" content="角色只做一次，就能演一百个童话。53 个剪纸角色、37 个地点、5 种画风，对 Step-5 说一句话就出一支短片。">
 <meta property="og:image" content="https://labs.minlibuilds.com/papertheatre/img/bonfire.jpg">
-<title>安徒生 IP 宇宙：一个能反复用的剪纸童话素材库，由 Step-5 一路做出来</title>
 <style>
   :root { --paper: #f6efe1; --ink: #33261c; --quiet: #7a6a5c; --line: #e2d6c1; --accent: #c8553d; --sea: #2f6f86; --card: #fffaf0; }
   * { box-sizing: border-box; }
@@ -50,27 +50,44 @@
 <p style="margin:0 0 20px;font-size:14px"><a href="/labs/" style="color:var(--quiet);text-decoration:none">← labs.minlibuilds.com</a></p>
 
 <span class="tag">与 StepFun 合作 · 开源项目</span>
-<h1>安徒生 IP 宇宙：一个能反复用的剪纸童话素材库</h1>
-<p class="sub">角色只做一次，就能在无数个故事里演下去。新角色、新地点和短片，都是 Step-5 照着两份 Skill，调用 Codex 画图、自己写故事、自己出片做出来的。现在我们把它开源。</p>
+<h1>开源一个安徒生 IP 宇宙：角色只做一次，就能演一百个童话</h1>
+<p class="sub">53 个剪纸角色、37 个地点、5 种画风。对 Step-5 说一句话，它从库里叫人、搭景、写故事，交给你一支一分钟的童话短片。</p>
+
+<p>用视频模型做童话短片，大家应该都踩过这几个坑：</p>
+<ul>
+  <li>同一个小美人鱼，换个镜头，脸就变了，头发颜色也跟着变。</li>
+  <li>想让她晚半秒挥手，只能重新生成，再碰运气。</li>
+  <li>一支片子做完，里面的角色和场景带不进下一个故事。</li>
+</ul>
+<p>做 IP，最怕的就是角色不稳定、攒不下来。</p>
+<p>我就想，能不能反过来？像动画公司那样，先把角色做成“演员”，存进库里。以后每个故事都从库里叫人，长相永远不变，想换什么画风就换什么画风。</p>
+<p>于是，我用 <strong>Step-5 + Codex</strong> 做了一个剪纸风的安徒生 IP 宇宙：<strong>纸上剧场</strong>。小美人鱼、海王、冰雪女王、皇帝、卖火柴的小女孩……都是有关节、有六种表情的纸偶，能在任何故事里演戏。</p>
 
 <figure>
   <video controls preload="metadata" poster="img/bonfire.jpg" src="paper-theatre.mp4"></video>
   <figcaption>介绍视频，约 100 秒。开场是库里的 13 个角色围着篝火跳舞。</figcaption>
 </figure>
 
-<h2>这是什么：一个安徒生 IP 宇宙</h2>
-<p>纸上剧场是一个剪纸风格的童话世界。小美人鱼、海王、冰雪女王、格尔达、皇帝、卖火柴的小女孩……每个角色都是一个有关节、有六种表情的纸偶；每个地点都是一套分层的场景，有站位、有会动的东西；每个故事都是一份剧本数据，导演程序照着演，逐帧渲染成带配音和字幕的视频。</p>
-<p>它更像一个 <strong>IP 资产库</strong>，而不是一支片子：</p>
-<table>
-  <tr><th>资产</th><th class="num">现在有</th><th>说明</th></tr>
-  <tr><td>角色</td><td class="num">53 个</td><td>19 个用图像模型画、再还原成纸偶的新角色，34 个早期角色</td></tr>
-  <tr><td>地点</td><td class="num">37 个</td><td>海底花园、雪夜的港口、冰宫、奶奶的小厨房、篝火舞会……</td></tr>
-  <tr><td>元素</td><td class="num">414 个</td><td>月亮、篝火、烤鹅、珊瑚、烟花，拼地点用</td></tr>
-  <tr><td>画风</td><td class="num">5 种</td><td>彩纸、水彩、水粉、蜡笔、彩铅，同一份素材一键切换</td></tr>
-  <tr><td>故事和成片</td><td class="num">13 个故事 · 26 支成片</td><td>每支 60 秒左右，1080p，带配音和字幕</td></tr>
-  <tr><td>Skill</td><td class="num">3 份</td><td>拍片、做角色、做地点。写给 AI 的分步说明书</td></tr>
-</table>
-
+<h2>01 先把角色做成“演员”</h2>
+<p>关键的一步是：<strong>图像模型只在做角色时用一次</strong>。</p>
+<p>Step-5 先写一页角色描述，再调 Codex 画三张图：</p>
+<ul>
+  <li><strong>参考图</strong>：定长相。附上库里一个老角色的图，要求同样的画法和比例，新角色才会和大家像一家人。</li>
+  <li><strong>零件图</strong>：头、头发、头饰、身体、手臂、腿或鱼尾，一块块摊开。</li>
+  <li><strong>表情图</strong>：同一张脸的六个表情：平常、开心、惊讶、难过、害羞、闭眼。</li>
+</ul>
+<div class="grid3">
+  <figure><img src="img/codex-ref.jpg" alt="参考图"><figcaption>① 参考图</figcaption></figure>
+  <figure><img src="img/codex-parts.jpg" alt="零件图"><figcaption>② 零件图</figcaption></figure>
+  <figure><img src="img/codex-faces.jpg" alt="表情图"><figcaption>③ 表情图</figcaption></figure>
+</div>
+<p>然后一条命令，把图切开、按颜色描成形状、装成有关节的纸偶。从这以后，角色就是一个普通文件，跟图像模型再没关系了。</p>
+<p>地点也是一样的思路：Step-5 先写一页地点描述，远景、中景、近景各有什么，角色站在哪。库里没有的东西，让 Codex 画在一张“道具表”上，切成一个个元素进库；库里够用时，直接拼。</p>
+<p>片子本身是一份剧本数据：第几秒谁在哪、做什么、什么表情、镜头看哪里。导演程序照着演，逐帧画出来，配上音和字幕。想改哪里，就改几个数字，重新出片一帧不差。</p>
+<pre><code>{ t: 4.2,  who: 'mer',  say: '爸爸，生日快乐！' },
+{ t: 6.5,  who: 'mer',  do: 'act', name: 'reach', for: 2.6 },
+{ t: 7,    who: 'king', do: 'act', name: 'surprise', for: 2.3 },</code></pre>
+<p>画风是出图那一刻才套上去的。同一帧，彩纸、水彩、水粉、蜡笔、彩铅，一键切换：</p>
 <div class="styles">
   <div><img src="img/art-paper-52.6.jpg" alt="彩纸">彩纸</div>
   <div><img src="img/art-watercolor-52.6.jpg" alt="水彩">水彩</div>
@@ -78,43 +95,26 @@
   <div><img src="img/art-crayon-52.6.jpg" alt="蜡笔">蜡笔</div>
   <div><img src="img/art-pencil-52.6.jpg" alt="彩铅">彩铅</div>
 </div>
-<p class="note">同一帧，五种画风。素材只有一份，画风是出图那一刻才套上去的。</p>
 
-<h2>为什么要做这个</h2>
-<p>用视频模型直接做童话短片，有三个绕不开的问题：</p>
-<ul>
-  <li><strong>角色不稳定。</strong>同一个小美人鱼，换个镜头脸就变了，头发颜色也会变。做 IP 最怕的就是这个。</li>
-  <li><strong>改不了。</strong>想让她晚半秒挥手、镜头推近一点，只能重新生成，再碰运气。</li>
-  <li><strong>攒不下来。</strong>一支片子做完，里面的角色和场景带不进下一个故事。</li>
-</ul>
-<p>纸上剧场反过来做：先把角色、地点做成能反复用的资产，再让故事去调用它们。图像模型只在做角色时用一次；做好以后，角色就是一个普通文件，长相永远不变，能演任何故事，能换任何画风。剧本也是数据，改一个数字就改一处表演，重新出片一帧不差。</p>
+<h2>02 写好 Skill，剩下的交给 Step-5</h2>
+<p>库的底座搭好以后，我把怎么做角色、怎么做地点、怎么拍片，写成了几份 Skill，就是给 AI 看的分步说明书。之后往库里加东西，全部交给 Step-5：开一个新会话，给它一份任务书，它自己读 Skill、自己调 Codex 画图、自己写故事、看静帧、配音、出片。</p>
+<p>下面是我实际发给 Step-5 的两份任务书，精简了一下，可以拿去改成你自己的：</p>
+<p><strong>做角色 + 拍片：</strong></p>
+<div class="say">给《冰雪女王》的四个人物做新版本，再用它们做一支一分钟左右的《冰雪女王》，从角色到成片全部由你完成。先读 SKILL.md。<br>
+角色按 character-gen.md 做，参考图请求都附上 refs/prince-g-ref.png，写明同一套画法、比例和纸张质感：格尔达，勇敢、执着的小姑娘，红靴子；加伊，眼里进了魔镜碎片以后冷冰冰的，后来被眼泪融化；冰雪女王，高挑、美丽、冰冷，白和淡蓝，冰晶王冠做成头饰零件；强盗小姑娘，野、凶，其实心软。<br>
+地点用库里现成的。故事由你写，先写分场稿，直接接着做，不用等我确认。要感人，结尾格尔达的眼泪融化加伊心里的冰，是最重要的画面。<br>
+只做准，不要写检查脚本，不要做多轮自查。</div>
+<p><strong>一句话原创：</strong></p>
+<div class="say">从一句话开始，做一支一分钟左右的原创短片，新地点、故事、片子全部由你完成，最后再出一版水彩画风。<br>
+这句话是：除夕夜，奶奶在暖和的小厨房里教卖火柴的小女孩烤鹅，烤好的鹅却从盘子里站起来，自己走了。<br>
+地点只用库里已有的元素拼。要好笑、温暖；烤鹅自己走掉是最大的笑点，要大、居中、看得清它怎么走。</div>
+<p>《冰雪女王》这一单，Step-5 做了 4 个新角色，13 张图只重画了 1 张，加上故事和成片，一共 42 分钟、3.71 美元。</p>
+<figure><img src="img/s5-sheets18.jpg" alt="冰雪女王四个角色"><figcaption>Step-5 做的《冰雪女王》四个角色，导入后的设定图</figcaption></figure>
 
-<h2>怎么做出来的：Step-5 + Codex + 两份打磨好的 Skill</h2>
-<p>库的底座（导演程序、出片工具、画风）是先搭好的。之后往库里加东西，全部交给 Step-5：开一个新会话，给它一份几百字的任务书，它自己读 Skill、自己调用 Codex 画图、自己写故事、自己看静帧、配音、出片。</p>
-
-<h3>角色 Skill：三张图变成一个纸偶</h3>
-<p>Step-5 先写一页角色描述，然后让 Codex 画三张图：</p>
-<ol>
-  <li><strong>参考图</strong>：定长相。附上库里一个已有角色的图，要求同样的画法和比例，新角色才会和大家像一家人。</li>
-  <li><strong>零件图</strong>：把头、头发、头饰、身体、手臂、腿或鱼尾一块块摊开，彼此不碰。</li>
-  <li><strong>表情图</strong>：同一张脸的六个表情：平常、开心、惊讶、难过、害羞、闭眼。</li>
-</ol>
-<p>Step-5 自己看每张图合不合格，不对就改请求重画。然后一条命令把图切开、按颜色描成形状、装成有关节的纸偶。以《冰雪女王》为例：4 个新角色，13 张图里只重画了 1 张。</p>
-<div class="grid3">
-  <figure><img src="img/codex-ref.jpg" alt="海王参考图"><figcaption>① 参考图</figcaption></figure>
-  <figure><img src="img/codex-parts.jpg" alt="海王零件图"><figcaption>② 零件图</figcaption></figure>
-  <figure><img src="img/codex-faces.jpg" alt="海王表情图"><figcaption>③ 表情图</figcaption></figure>
-</div>
-<figure><img src="img/s5-sheets18.jpg" alt="格尔达、加伊、冰雪女王、强盗小姑娘的设定图"><figcaption>Step-5 做的《冰雪女王》四个角色，导入后的设定图</figcaption></figure>
-
-<h3>地点 Skill：道具表变成一个场景</h3>
-<p>做新地点时，Step-5 先写一页地点描述：远景、中景、近景各有什么，角色站在哪，什么在动。库里没有的东西，让 Codex 画在一张“道具表”上，再切成一个个元素进库；库里够用时直接拼。它用这个办法做了“发光的珊瑚洞”，也只用现成元素拼出了“宫殿夜晚的露台”“雪夜的港口”“奶奶的小厨房”。</p>
-
-<h3>拍片 Skill：一句话变成一支片</h3>
-<p>写分场稿，写剧本数据（第几秒谁在哪、做什么、什么表情、镜头看哪里），看静帧，配音，出片。Skill 里还写着镜头的规矩，比如“谁说话谁在画面里”“手里的光放在手的高度”“有烟花时镜头要看得见天空”。这些规矩都是 Step-5 第一版犯过的错，改好以后写回 Skill，下一支就不再犯。</p>
-
+<h2>03 Step-5 交出来的作品</h2>
+<p>前后一共交给它 10 单活：</p>
 <table>
-  <tr><th>Step-5 做的事</th><th>内容</th><th class="num">用时</th><th class="num">费用</th></tr>
+  <tr><th>作品</th><th>内容</th><th class="num">用时</th><th class="num">费用</th></tr>
   <tr><td>海王</td><td>1 个新角色</td><td class="num">12 分钟</td><td class="num">$0.74</td></tr>
   <tr><td>一捧月光</td><td>照写好的剧本拍片</td><td class="num">16 分钟</td><td class="num">$1.43</td></tr>
   <tr><td>卖火柴的小女孩</td><td>2 个新角色 + 故事 + 出片</td><td class="num">27 分钟</td><td class="num">$2.32</td></tr>
@@ -127,123 +127,68 @@
   <tr><td>冰雪女王</td><td>4 个新角色 + 故事 + 出片</td><td class="num">42 分钟</td><td class="num">$3.71</td></tr>
   <tr class="sum"><td>合计</td><td>13 个新角色、4 个新地点、9 支短片</td><td class="num">约 3.8 小时</td><td class="num">$20.58</td></tr>
 </table>
-<p class="note">用时和费用来自 OpenCode 的运行日志，包括按意见修改的轮次。模型 <code>stepfun-ai/step-5</code>，推理档位 medium。</p>
-<p>用下来，Step-5 的脾气很清楚：<strong>照着做很稳，故事写得好</strong>，一句话能编出有笑点的一分钟，比如烤鹅自己走掉，“或者……它要去拜年？”。<strong>第一版的镜头常有毛病</strong>，比如烟花放在画面外、头被切掉，但只要指出“第几秒、哪里不对”，下一轮基本都能改对，一轮修改大多 3 到 7 分钟、不到 1 美元。</p>
+<p class="note">用时和费用来自 OpenCode 的运行日志，包括按意见修改的轮次。模型 stepfun-ai/step-5，推理档位 medium。</p>
+<div class="grid3">
+  <figure><img src="img/s5-snow-queen.jpg" alt="冰雪女王"><figcaption>《冰雪女王》</figcaption></figure>
+  <figure><img src="img/s5-emperor-clothes.jpg" alt="皇帝的新装"><figcaption>《皇帝的新装》</figcaption></figure>
+  <figure><img src="img/s5-lost-crown.jpg" alt="失落的王冠"><figcaption>《失落的王冠》</figcaption></figure>
+</div>
+<p>用下来，Step-5 的脾气很清楚：<strong>照着做很稳，故事写得好</strong>。一句话能编出有笑点的一分钟，比如烤鹅自己走掉，小女孩问“或者……它要去拜年？”😂</p>
+<p>第一版的镜头常有毛病，比如烟花放在画面外、头被切掉。但只要指出“第几秒、哪里不对”，下一轮基本都能改对，一轮修改 3 到 7 分钟，不到 1 美元。改好的规矩我写回 Skill 里，比如“谁说话谁在画面里”“有烟花时镜头要看得见天空”，下一支就不再犯。</p>
 
-<h2>反复复用：一个角色，演很多故事</h2>
-<p>资产库的价值在复用。下面这些都是实际发生的：</p>
-<table>
-  <tr><th>角色 / 地点</th><th>出现在</th></tr>
-  <tr><td>卖火柴的小女孩</td><td>《卖火柴的小女孩》《雪夜的港口》《会走的年夜饭》</td></tr>
-  <tr><td>小美人鱼</td><td>《一捧月光》《失落的王冠》《雪夜的港口》</td></tr>
-  <tr><td>王子</td><td>《一捧月光》《豌豆公主》《豌豆贵宾》</td></tr>
-  <tr><td>奶奶、海王、公主、老王后</td><td>各演了两个故事</td></tr>
-  <tr><td>海底花园</td><td>三个故事</td></tr>
-  <tr><td>13 个角色同台</td><td>介绍视频的篝火舞会</td></tr>
-</table>
+<h3>一个角色，演很多故事</h3>
+<p>资产库的价值在复用。同一个卖火柴的小女孩，演了三个故事，长相一点没变：</p>
 <div class="grid3">
   <figure><img src="img/s5-match-girl.jpg" alt="卖火柴的小女孩"><figcaption>《卖火柴的小女孩》</figcaption></figure>
   <figure><img src="img/s5-snowy-harbour-2.jpg" alt="雪夜的港口"><figcaption>《雪夜的港口》：她遇见了小美人鱼</figcaption></figure>
   <figure><img src="img/s5-grandma-kitchen.jpg" alt="会走的年夜饭"><figcaption>《会走的年夜饭》：她和奶奶烤鹅</figcaption></figure>
 </div>
-<p>同一个小女孩，三个故事，长相一点没变。《雪夜的港口》和《会走的年夜饭》是 Step-5 从一句话原创的：它从库里挑人、挑地点，把旧角色放进新故事。这就是 IP 宇宙的玩法：角色攒得越多，能讲的故事就越多，每多一个角色，所有故事都多了一个可能的配角。</p>
+<p>后两个是 Step-5 从一句话原创的：它自己从库里挑人、挑地点，把旧角色放进新故事。小美人鱼、王子也各演了三个故事，介绍视频开头的篝火舞会，是 13 个角色同台。</p>
+<p>这就是 IP 宇宙的玩法：<strong>角色攒得越多，能讲的故事就越多</strong>。每多一个角色，所有故事都多了一个可能的配角。</p>
 
-<h2>打造新 IP：从一张动漫立绘到一个纸偶</h2>
-<p>新角色也可以从零开始。我们用鲸鱼娘试了一遍：先让 Codex 画一张日系 Q 版立绘，定下她的样子：深海蓝的长卷发、发尾天蓝，头两侧一对鲸鳍，笑起来头顶冒出一小股水花，身后一条鲸鱼尾巴。然后照角色 Skill 走一遍，参考图、零件图、表情图，导入成纸偶。</p>
+<h2>04 打造自己的 IP：鲸鱼娘</h2>
+<p>新角色也可以从零开始。我用鲸鱼娘试了一遍。</p>
+<p>先让 Codex 画一张日系 Q 版立绘，定下她的样子：深海蓝的长卷发、发尾天蓝，头两侧一对鲸鳍，笑起来头顶冒出一小股水花，身后一条鲸鱼尾巴。然后照角色 Skill 走一遍：参考图、零件图、表情图，导入成纸偶。</p>
 <div class="grid2">
-  <figure><img src="img/whale-anime.jpg" alt="鲸鱼娘 Q 版立绘"><figcaption>Codex 画的 Q 版立绘：头像和全身</figcaption></figure>
-  <figure><img src="img/whale-paper.jpg" alt="鲸鱼娘纸偶参考图"><figcaption>同一个角色的彩纸版参考图</figcaption></figure>
+  <figure><img src="img/whale-anime.jpg" alt="鲸鱼娘 Q 版立绘"><figcaption>Codex 画的 Q 版立绘</figcaption></figure>
+  <figure><img src="img/whale-paper.jpg" alt="鲸鱼娘彩纸版"><figcaption>同一个角色的彩纸版</figcaption></figure>
 </div>
-<figure><img src="img/whale-parts.jpg" alt="鲸鱼娘零件图"><figcaption>零件图：12 个零件，一对鲸鳍连成一个头饰</figcaption></figure>
 <figure><img src="img/whale-sheet.jpg" alt="鲸鱼娘设定图"><figcaption>导入后的设定图：六种表情，挥手、欢呼、游动都是现成的</figcaption></figure>
-<figure><img src="img/whale-scene.jpg" alt="鲸鱼娘在海底花园"><figcaption>放进海底花园，和小美人鱼、金鱼娘一起欢呼。从立绘到能演戏，四张图、一条导入命令</figcaption></figure>
-<p>同一套流程还做了一个金鱼娘：头上两片金鱼鳍、橘红头发、宽大的双叶扇尾。同一个 IP 可以同时有动漫版和纸偶版：动漫版做头像、海报、周边，纸偶版进剧场演故事，两边是同一套设定，长相对得上。</p>
+<figure><img src="img/whale-scene.jpg" alt="鲸鱼娘在海底花园"><figcaption>放进海底花园，和小美人鱼、金鱼娘一起欢呼</figcaption></figure>
+<p>从立绘到能演戏，四张图、一条导入命令。同一个 IP 可以同时有两个版本：动漫版做头像、海报、周边，纸偶版进剧场演故事。两边是同一套设定，长相对得上。</p>
 
-<h2>未来能怎么用</h2>
+<h2>05 以后还能怎么用</h2>
+<p>现在只是 V1。我真正想做的，还可以继续往下走：</p>
 <ul>
-  <li><strong>做系列短片。</strong>角色和地点都在库里，一句话就能开一集新故事，横屏竖屏、五种画风随便出。</li>
-  <li><strong>当视频模型的参考。</strong>每个角色都有参考图、六个表情、全身设定图和多画风版本，正好拿来给视频模型当角色参考，让生成的镜头里人物长相稳定。也可以把真人和纸偶放在一起：真人在前景，纸偶角色在纸做的场景里陪演。</li>
-  <li><strong>打造原创 IP。</strong>像鲸鱼娘这样，从一张立绘开始，变成能演戏、能换画风、能进任何故事的角色。</li>
-  <li><strong>绘本、海报、周边。</strong>设定图、封面、每一帧都是干净的矢量形状，可以直接出图。</li>
-  <li><strong>一起往库里加东西。</strong>照 Skill 做的新角色、新地点、新画风，交上来就能直接用。</li>
+  <li><strong>系列短片</strong>：角色和地点都在库里，一句话就能开一集新故事，横屏、竖屏、五种画风随便出。</li>
+  <li><strong>给视频模型当参考</strong>：每个角色都有参考图、六个表情、全身设定图和多画风版本，正好拿去给视频模型当角色参考，让人物长相稳定。</li>
+  <li><strong>真人和纸偶同台</strong>：真人在前景，纸偶角色在纸做的场景里陪演。</li>
+  <li><strong>绘本、海报、周边</strong>：每一帧都是干净的矢量形状，可以直接出图。</li>
 </ul>
+<p>它也不只适合安徒生。换一套角色和故事，就能做你自己的 IP 宇宙。</p>
 
-<h2>怎么用</h2>
-<h3>1. 装好</h3>
-<p>需要 Node 22 以上、Google Chrome、ffmpeg。配音用 macOS 自带的语音。做新角色需要能命令行调用的图像模型（我们用的是 Codex）。</p>
+<h2>06 三步上手</h2>
+<p><strong>① 把库拿下来</strong>（需要 Node 22 以上、Chrome、ffmpeg）：</p>
 <pre><code>git clone https://github.com/paper-theatre/paper-theatre
 cd paper-theatre
 npm install
 npm start</code></pre>
-<p>打开 <code>http://localhost:5183/workbench.html</code>，所有故事、角色、地点、元素、画风和成片都在这里，右上角是安装 Skill 的命令。</p>
-
-<h3>2. 交给 Step-5</h3>
+<p>打开 <code>http://localhost:5183/workbench.html</code>，所有故事、角色、地点、画风和成片都在这里。</p>
+<p><strong>② 叫上 Step-5：</strong></p>
 <pre><code>curl -fsSL https://opencode.ai/install | bash
 opencode auth login                  # 选 StepFun，填上 API Key
 opencode -m stepfun-ai/step-5        # 在仓库目录里打开</code></pre>
-<p>然后说一句话：</p>
+<p><strong>③ 说一句话：</strong></p>
 <div class="say">用纸上剧场做一支一分钟的短片：除夕夜，奶奶在暖和的小厨房里教卖火柴的小女孩烤鹅，烤好的鹅却从盘子里站起来，自己走了。</div>
 <div class="say">给纸上剧场加一个新角色：鲸鱼娘，深蓝长卷发，头两侧一对鲸鳍，身后一条鲸鱼尾巴。</div>
-<p>Skill 在仓库的 <code>.claude/skills/paper-theatre/</code> 里，也收在 <a href="https://github.com/limin112/min-skill/tree/main/skills/paper-theatre">min-skill</a> 里。是普通的 Markdown，别的编程助手也能照着用。</p>
-
-<h2>怎么做到的</h2>
-<div class="flow">
-<svg viewBox="0 0 760 300" role="img" aria-label="从三张生成图到一支 mp4 的流程">
-  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a7764"/></marker></defs>
-  <g font-size="13" fill="#33261c" text-anchor="middle">
-    <text x="24" y="26" text-anchor="start" font-size="15" font-weight="600">角色只在开头生图一次，之后全由代码驱动</text>
-    <text x="24" y="58" text-anchor="start" font-size="12" fill="#7a6a5c">做一次角色（角色 Skill）</text>
-    <rect x="24" y="70" width="150" height="56" rx="8" fill="#fff4e6" stroke="#c8553d" stroke-width="1.5"/>
-    <text x="99" y="94" font-weight="600">Codex 画三张图</text><text x="99" y="113" font-size="11.5" fill="#7a6a5c">参考图 · 零件图 · 表情图</text>
-    <rect x="214" y="70" width="150" height="56" rx="8" fill="none" stroke="#8a7764"/>
-    <text x="289" y="94" font-weight="600">切开</text><text x="289" y="113" font-size="11.5" fill="#7a6a5c">每块零件对上名字</text>
-    <rect x="404" y="70" width="150" height="56" rx="8" fill="none" stroke="#8a7764"/>
-    <text x="479" y="94" font-weight="600">描成形状</text><text x="479" y="113" font-size="11.5" fill="#7a6a5c">按颜色描轮廓，变成 SVG</text>
-    <rect x="594" y="70" width="142" height="56" rx="8" fill="none" stroke="#8a7764"/>
-    <text x="665" y="94" font-weight="600">装成纸偶</text><text x="665" y="113" font-size="11.5" fill="#7a6a5c">关节 · 表情 · 默认大小</text>
-    <path d="M174 98H210" stroke="#8a7764" fill="none" marker-end="url(#ar)"/>
-    <path d="M364 98H400" stroke="#8a7764" fill="none" marker-end="url(#ar)"/>
-    <path d="M554 98H590" stroke="#8a7764" fill="none" marker-end="url(#ar)"/>
-    <text x="24" y="178" text-anchor="start" font-size="12" fill="#7a6a5c">每拍一支片子（拍片 Skill）</text>
-    <rect x="24" y="190" width="150" height="56" rx="8" fill="none" stroke="#8a7764"/>
-    <text x="99" y="214" font-weight="600">剧本数据</text><text x="99" y="233" font-size="11.5" fill="#7a6a5c">第几秒谁做什么</text>
-    <rect x="214" y="190" width="150" height="56" rx="8" fill="none" stroke="#8a7764"/>
-    <text x="289" y="214" font-weight="600">导演</text><text x="289" y="233" font-size="11.5" fill="#7a6a5c">按时间算出每一帧</text>
-    <rect x="404" y="190" width="150" height="56" rx="8" fill="none" stroke="#8a7764"/>
-    <text x="479" y="214" font-weight="600">套画风、逐帧画</text><text x="479" y="233" font-size="11.5" fill="#7a6a5c">Chrome 无头渲染</text>
-    <rect x="594" y="190" width="142" height="56" rx="8" fill="#e6f0f2" stroke="#2f6f86" stroke-width="1.5"/>
-    <text x="665" y="214" font-weight="600">mp4</text><text x="665" y="233" font-size="11.5" fill="#7a6a5c">配音按真实时长对齐</text>
-    <path d="M174 218H210" stroke="#8a7764" fill="none" marker-end="url(#ar)"/>
-    <path d="M364 218H400" stroke="#8a7764" fill="none" marker-end="url(#ar)"/>
-    <path d="M554 218H590" stroke="#8a7764" fill="none" marker-end="url(#ar)"/>
-    <path d="M665 126V158H289V186" stroke="#8a7764" fill="none" stroke-dasharray="4 4" marker-end="url(#ar)"/>
-    <text x="477" y="151" font-size="11.5" fill="#7a6a5c">角色、地点从库里按名字调用</text>
-    <text x="24" y="282" text-anchor="start" font-size="11.5" fill="#7a6a5c">地点由元素拼成（地点 Skill）：元素由 Codex 画在道具表上，切开后进库；库里够用时直接拼。</text>
-  </g>
-</svg>
-</div>
-<p>剧本是一份数据，下面是《一捧月光》里的一段。导演程序按时间算出任意一刻的画面，所以改片子只是改几个数字，重新出片一帧不差：</p>
-<pre><code>{ t: 4.2,  who: 'mer',  say: '爸爸，生日快乐！' },
-{ t: 6.5,  who: 'mer',  do: 'act', name: 'reach', for: 2.6 },
-{ t: 6.5,  do: 'sparkle', at: [1480, 1430], count: 70, size: 3.2, halo: 240, color: '#ffd27a' },
-{ t: 7,    who: 'king', do: 'act', name: 'surprise', for: 2.3 },</code></pre>
-
-<h2>局限</h2>
-<ul>
-  <li><strong>角色只有正面</strong>，转头、侧身做不了。</li>
-  <li><strong>动作像提线木偶</strong>，零件只绕关节转。这是剪纸动画的风格，也是它的边界。</li>
-  <li><strong>新角色只能是人形或鱼尾</strong>，导入工具还不会做四条腿的动物。</li>
-  <li><strong>第一版镜头要人看一眼</strong>，按秒指出来，一轮就能改好。</li>
-  <li><strong>库里自带的配音是系统语音</strong>，比较平。介绍视频里《一捧月光》和《卖火柴的小女孩》两段换成了 ZenMux 上的 Gemini 语音，听起来自然得多。</li>
-</ul>
+<p>做新角色需要能在命令行里调用的图像模型，我用的是 Codex。Skill 在仓库的 <code>.claude/skills/paper-theatre/</code> 里，也收在 <a href="https://github.com/limin112/min-skill/tree/main/skills/paper-theatre">min-skill</a> 里，是普通的 Markdown，别的编程助手也能照着用。</p>
+<p class="note">目前的边界：角色只有正面，转不了头；动作像提线木偶，零件只绕关节转；新角色只能是人形或鱼尾，还做不了四条腿的动物。</p>
 
 <h2>开源</h2>
-<ul>
-  <li>仓库：<a href="https://github.com/paper-theatre/paper-theatre">https://github.com/paper-theatre/paper-theatre</a></li>
-  <li>协议：MIT。故事取材自安徒生童话（公有领域），角色造型原创。</li>
-  <li>欢迎贡献新角色、新地点、新画风和新故事。</li>
-</ul>
+<p>纸上剧场的代码、素材和 Skill 都已经开源，MIT 协议。故事取材自安徒生童话（公有领域），角色造型原创。</p>
+<p>大家直接 Star，拿去做自己的故事、自己的角色。做好的新角色、新地点、新画风，也欢迎交回来，让这个 IP 宇宙一起长大。</p>
+<p>GitHub：<a href="https://github.com/paper-theatre/paper-theatre">https://github.com/paper-theatre/paper-theatre</a></p>
 
-<footer>纸上剧场 · 安徒生 IP 宇宙 · 文中的用时和费用都来自 OpenCode 的运行日志</footer>
+<footer>纸上剧场 · 安徒生 IP 宇宙 · 与 StepFun 合作。文中的用时和费用都来自 OpenCode 的运行日志。</footer>
 </main>
 </html>
