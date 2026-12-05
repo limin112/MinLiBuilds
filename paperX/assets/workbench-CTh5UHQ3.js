@@ -22,8 +22,8 @@
     <div class="acts"><button class="btn ghost" data-filter="${e.id}">只看它的角色和地点</button><button class="btn ghost" id="how2">还没装 Skill？</button></div></div>`)}function I(){let e=n.repo||`<仓库地址>`;N(`<div class="in"><h2>安装 Skill</h2>
     <p style="font-size:16px">这个页面只用来看素材。做片子靠一个 Skill：<b>paper-theatre</b>，它和全部素材都在仓库里。装好以后，在 OpenCode 里对 <b>Step 5</b> 说一句话，它就会写故事、画角色、看镜头、配旁白、出片。</p>
     <ol class="steps">
-      <li><b>下载仓库</b><p>Skill 在仓库的 <code>.claude/skills/paper-theatre/</code> 里，下载下来就装好了。需要 Node 22 以上、Chrome 和 ffmpeg；旁白用 macOS 自带的语音。</p>${M(`git clone ${e}\ncd ${e.split(`/`).pop().replace(/\.git$/,``)||`paper-theatre`} && npm install && npm start`)}</li>
-      <li><b>装 OpenCode，登录 StepFun</b><p>登录时选 StepFun，填上自己的 API Key。怎么开通 Step 5、拿到 API Key，看<a href="https://my.feishu.cn/wiki/QL8BwyoZNiTWmMkGWXPcYMDmnig" target="_blank" rel="noopener">这份说明</a>。</p>${M(`curl -fsSL https://opencode.ai/install | bash
+      <li><b>下载仓库</b><p>Skill 叫 <code>paper-theatre</code>，跟着仓库一起下载，下载下来就装好了。需要 Node 22 以上、Chrome 和 ffmpeg；旁白用 macOS 自带的语音。</p>${M(`git clone ${e}\ncd ${e.split(`/`).pop().replace(/\.git$/,``)||`paper-theatre`} && npm install && npm start`)}</li>
+      <li><b>装 OpenCode，登录 StepFun</b><p>登录时选 StepFun，填上自己的 API Key。完整的介绍和用法，看<a href="https://my.feishu.cn/wiki/QL8BwyoZNiTWmMkGWXPcYMDmnig" target="_blank" rel="noopener">这篇文章</a>。</p>${M(`curl -fsSL https://opencode.ai/install | bash
 opencode auth login`)}</li>
       <li><b>在仓库目录里打开，模型选 Step 5</b><p>Step 5 会按 Skill 里写的步骤做：先写大纲，再写剧本，看静帧，配音，最后出片到 <code>out/</code>。</p>${M(`opencode -m stepfun-ai/step-5`)}</li>
       <li><b>说一句话</b><p>说清楚做哪个故事就行。时长、画风、横竖屏、用哪些角色和地点都可以写进去，不写就用默认的。</p>
