@@ -1,194 +1,25 @@
 <!doctype html>
 <html lang="zh-CN">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>开源一个安徒生 IP 宇宙：角色只做一次，就能演一百个童话</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>纸上剧场 · 安徒生宇宙</title>
 <link rel="icon" href="data:,">
-<meta property="og:title" content="开源一个安徒生 IP 宇宙 · 纸上剧场">
-<meta property="og:description" content="角色只做一次，就能演一百个童话。53 个剪纸角色、37 个地点、5 种画风，对 Step-5 说一句话就出一支短片。">
-<meta property="og:image" content="https://labs.minlibuilds.com/papertheatre/img/bonfire.jpg">
-<style>
-  :root { --paper: #f6efe1; --ink: #33261c; --quiet: #7a6a5c; --line: #e2d6c1; --accent: #c8553d; --sea: #2f6f86; --card: #fffaf0; }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.85 -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
-  main { max-width: 780px; margin: 0 auto; padding: 40px 24px 96px; }
-  .tag { display: inline-block; font-size: 13px; color: var(--quiet); border: 1px solid var(--line); border-radius: 4px; padding: 0 8px; margin-bottom: 18px; }
-  h1 { font: 700 36px/1.3 "Songti SC", "STSong", serif; margin: 0 0 12px; letter-spacing: 0.02em; }
-  .sub { color: var(--quiet); margin: 0 0 32px; }
-  h2 { font: 700 26px/1.4 "Songti SC", "STSong", serif; margin: 64px 0 16px; padding-top: 16px; border-top: 1px solid var(--line); }
-  h3 { font-size: 19px; margin: 36px 0 8px; }
-  p { margin: 0 0 16px; }
-  ul, ol { padding-left: 1.4em; margin: 0 0 16px; }
-  li { margin: 4px 0; }
-  strong { color: #1f1610; }
-  figure { margin: 24px 0 28px; }
-  figure img, figure video { width: 100%; display: block; border-radius: 10px; box-shadow: 0 6px 20px rgba(60, 40, 20, 0.14); background: #fff; }
-  figcaption { color: var(--quiet); font-size: 14px; margin-top: 8px; text-align: center; }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .grid2 figure, .grid3 figure { margin: 0 0 8px; }
-  .styles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-  .styles div { text-align: center; font-size: 13px; color: var(--quiet); }
-  .styles img { width: 100%; border-radius: 6px; display: block; margin-bottom: 4px; box-shadow: 0 3px 10px rgba(60, 40, 20, 0.12); }
-  table { width: 100%; border-collapse: collapse; margin: 8px 0 24px; font-size: 15px; background: var(--card); border-radius: 10px; overflow: hidden; }
-  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { background: #efe4cf; font-weight: 600; }
-  tr:last-child td { border-bottom: 0; }
-  td.num, th.num { white-space: nowrap; text-align: right; }
-  tr.sum td { font-weight: 600; background: #f3ead8; }
-  pre { background: #2b231d; color: #f3e9d8; padding: 16px 18px; border-radius: 10px; overflow-x: auto; font: 14px/1.6 "SF Mono", Menlo, monospace; margin: 8px 0 20px; }
-  code { font: 0.9em "SF Mono", Menlo, monospace; background: #ece1cc; padding: 1px 5px; border-radius: 4px; }
-  pre code { background: none; padding: 0; }
-  .say { background: var(--card); border-left: 4px solid var(--accent); padding: 12px 16px; border-radius: 6px; margin: 8px 0 20px; }
-  .note { color: var(--quiet); font-size: 15px; }
-  .flow { margin: 24px 0 8px; }
-  .flow svg { width: 100%; height: auto; display: block; }
-  footer { margin-top: 64px; color: var(--quiet); font-size: 14px; }
-  @media (max-width: 640px) { .grid3, .styles { grid-template-columns: 1fr 1fr; } h1 { font-size: 28px; } }
-</style>
-<main>
-<p style="margin:0 0 20px;font-size:14px"><a href="/labs/" style="color:var(--quiet);text-decoration:none">← labs.minlibuilds.com</a></p>
-
-<span class="tag">与 StepFun 合作 · 开源项目</span>
-<h1>开源一个安徒生 IP 宇宙：角色只做一次，就能演一百个童话</h1>
-<p class="sub">53 个剪纸角色、37 个地点、5 种画风。对 Step-5 说一句话，它从库里叫人、搭景、写故事，交给你一支一分钟的童话短片。</p>
-
-<p>用视频模型做童话短片，大家应该都踩过这几个坑：</p>
-<ul>
-  <li>同一个小美人鱼，换个镜头，脸就变了，头发颜色也跟着变。</li>
-  <li>想让她晚半秒挥手，只能重新生成，再碰运气。</li>
-  <li>一支片子做完，里面的角色和场景带不进下一个故事。</li>
-</ul>
-<p>做 IP，最怕的就是角色不稳定、攒不下来。</p>
-<p>我就想，能不能反过来？像动画公司那样，先把角色做成“演员”，存进库里。以后每个故事都从库里叫人，长相永远不变，想换什么画风就换什么画风。</p>
-<p>于是，我用 <strong>Step-5 + Codex</strong> 做了一个剪纸风的安徒生 IP 宇宙：<strong>纸上剧场</strong>。小美人鱼、海王、冰雪女王、皇帝、卖火柴的小女孩……都是有关节、有六种表情的纸偶，能在任何故事里演戏。</p>
-
-<figure>
-  <video controls preload="metadata" poster="img/bonfire.jpg" src="paper-theatre.mp4"></video>
-  <figcaption>介绍视频，约 100 秒。开场是库里的 13 个角色围着篝火跳舞。</figcaption>
-</figure>
-
-<h2>01 先把角色做成“演员”</h2>
-<p>关键的一步是：<strong>图像模型只在做角色时用一次</strong>。</p>
-<p>Step-5 先写一页角色描述，再调 Codex 画三张图：</p>
-<ul>
-  <li><strong>参考图</strong>：定长相。附上库里一个老角色的图，要求同样的画法和比例，新角色才会和大家像一家人。</li>
-  <li><strong>零件图</strong>：头、头发、头饰、身体、手臂、腿或鱼尾，一块块摊开。</li>
-  <li><strong>表情图</strong>：同一张脸的六个表情：平常、开心、惊讶、难过、害羞、闭眼。</li>
-</ul>
-<div class="grid3">
-  <figure><img src="img/codex-ref.jpg" alt="参考图"><figcaption>① 参考图</figcaption></figure>
-  <figure><img src="img/codex-parts.jpg" alt="零件图"><figcaption>② 零件图</figcaption></figure>
-  <figure><img src="img/codex-faces.jpg" alt="表情图"><figcaption>③ 表情图</figcaption></figure>
+<style>:root{--bg:#efe6d3;--card:#fbf6ea;--ink:#3b2c22;--soft:#7a6753;--line:#dccfb6;--accent:#d4452d;--teal:#2f6f72;--gold:#e5a82e}*{box-sizing:border-box}html{scrollbar-gutter:stable}html,body{background:var(--bg);color:var(--ink);margin:0;font:15px/1.55 PingFang SC,Helvetica Neue,sans-serif}button,input{font:inherit;color:inherit}h1,h2,h3{margin:0;font-family:Songti SC,STSong,serif}[hidden]{display:none!important}.main{max-width:1480px;margin:0 auto;padding:26px 32px 70px}.top{align-items:center;gap:14px;display:flex}.top h1{letter-spacing:.02em;font-size:32px}.top .stat{color:var(--soft);white-space:nowrap;text-overflow:ellipsis;flex:1;min-width:0;font-size:14px;overflow:hidden}.top h1{white-space:nowrap}.top input{border:1px solid var(--line);background:#fffaf0;border-radius:999px;width:210px;padding:8px 14px}.bar{background:var(--bg);z-index:5;margin:16px 0 14px;padding-top:8px;position:sticky;top:0}.looksbar{flex-wrap:wrap;align-items:center;gap:8px;display:flex}.looksbar .lbl{color:var(--soft);margin:0 4px;font-size:13.5px}.sty{border:1px solid var(--line);cursor:pointer;background:#fffaf0;border-radius:999px;align-items:center;gap:8px;padding:4px 15px 4px 4px;font-size:14.5px;transition:transform .12s;display:flex}.sty:hover{transform:translateY(-1px)}.sty img{object-fit:cover;object-position:50% 35%;pointer-events:none;background:#f2e9d6;border-radius:50%;width:32px;height:32px}.sty.on{background:var(--ink);color:#fff8ea;border-color:var(--ink)}.sty.off{opacity:.5}.tabs{border-bottom:1px solid var(--line);gap:4px;margin:10px 0 0;display:flex}.tab{cursor:pointer;color:var(--soft);background:0 0;border:0;border-bottom:3px solid #0000;padding:10px 18px;font-size:16.5px}.tab.on{color:var(--ink);border-color:var(--accent);font-weight:600}.tab small{color:var(--soft);margin-left:5px;font-size:13px;font-weight:400}.chips{flex-wrap:wrap;gap:8px;min-height:8px;margin:2px 0 18px;display:flex}.chip{border:1px solid var(--line);cursor:pointer;background:#fffaf0;border-radius:999px;padding:4px 13px;font-size:13.5px}.chip.on{background:var(--ink);color:#fff8ea;border-color:var(--ink)}.grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px;display:grid}.grid.wide{grid-template-columns:repeat(auto-fill,minmax(310px,1fr))}.grid.big{grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:24px}.grid.small{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px}.card{background:var(--card);border:1px solid var(--line);cursor:pointer;content-visibility:auto;contain-intrinsic-size:auto 300px;border-radius:14px;padding:10px;transition:transform .12s,box-shadow .12s;position:relative;box-shadow:0 2px #5a3c1e14}.card:hover,.card:focus-visible{outline:0;transform:translateY(-3px);box-shadow:0 10px 22px #5a3c1e2e}.card.planned{cursor:default;box-shadow:none;opacity:.75;background:0 0;border-style:dashed}.pic{background:#f2e9d6;border-radius:10px;place-items:center;height:230px;display:grid;overflow:hidden}.pic img{object-fit:contain;width:100%;height:100%}.pic.char img{object-fit:cover;object-position:50% 0}.pic.land{aspect-ratio:16/9;height:auto}.pic.land img{object-fit:cover}.grid.small .card{contain-intrinsic-size:auto 170px;padding:8px}.grid.small .pic{height:104px;padding:8px}.pic.todo{color:var(--soft);border:1px dashed var(--line);background:0 0;font-size:13px}.name{margin-top:8px;font-weight:600}.id{color:var(--soft);word-break:break-all;font:12px ui-monospace,Menlo,monospace}.tags{flex-wrap:wrap;gap:5px;margin-top:6px;display:flex}.tag{color:#5d4a38;background:#ece0c6;border-radius:999px;padding:1px 8px;font-size:11.5px}.tag.warn{color:#8f2f1f;background:#f6d9cd}.card.story{contain-intrinsic-size:auto 380px;border-radius:18px;padding:0;overflow:hidden}.cover{aspect-ratio:16/9;background:#e6dbc4;position:relative;overflow:hidden}.cover img{object-fit:cover;width:100%;height:100%;transition:transform .5s;display:block}.card:hover .cover img{transform:scale(1.035)}.story .ttl{align-items:baseline;gap:10px;display:flex}.story .ttl h3{font-size:25px}.story .ttl span{color:var(--soft);font-size:12.5px}.badge{z-index:1;background:var(--accent);color:#fff;border-radius:999px;padding:2px 11px;font-size:12.5px;font-weight:600;position:absolute;top:14px;left:14px}.story .body{padding:13px 18px 16px}.story .log{color:#55432f;min-height:3.1em;margin-top:3px}.faces{align-items:center;margin-top:10px;display:flex}.faces img{object-fit:cover;object-position:50% 30%;border:2px solid var(--card);background:#f2e9d6;border-radius:50%;width:46px;height:46px;margin-right:-10px;box-shadow:0 1px 3px #3c281433}.faces span{color:var(--soft);margin-left:20px;font-size:13px}.play{z-index:1;background:#fff8eaeb;border-radius:50%;place-items:center;width:58px;height:58px;margin:auto;display:grid;position:absolute;inset:0;box-shadow:0 4px 14px #0000004d}.play:before{content:"";border-left:19px solid var(--accent);border-top:12px solid #0000;border-bottom:12px solid #0000;margin-left:5px}.len{z-index:1;color:#fff8ea;background:#1e140cb8;border-radius:6px;padding:0 7px;font-size:12.5px;position:absolute;bottom:10px;right:12px}.btn{border:1px solid var(--ink);background:var(--ink);color:#fff8ea;cursor:pointer;white-space:nowrap;border-radius:10px;padding:7px 15px}.btn.ghost{color:var(--ink);background:0 0}.btn.go{background:var(--accent);border-color:var(--accent);border-radius:999px;padding:8px 20px;font-weight:600}.btn:disabled{opacity:.45;cursor:not-allowed}.empty{color:#a8977e;padding:30px 0}.foot{border-top:1px solid var(--line);color:var(--soft);flex-wrap:wrap;align-items:center;gap:14px;margin-top:46px;padding-top:16px;font-size:13px;display:flex}.foot button{color:var(--teal);cursor:pointer;background:0 0;border:0;padding:0;text-decoration:underline}.toast{background:var(--ink);color:#fff8ea;z-index:99;border-radius:999px;max-width:90vw;padding:9px 18px;font-size:14px;position:fixed;bottom:30px;left:50%;transform:translate(-50%);box-shadow:0 8px 24px #0000004d}dialog{background:var(--card);width:min(1040px,94vw);max-height:92vh;color:var(--ink);border:0;border-radius:18px;padding:0;box-shadow:0 30px 80px #28190a73}dialog::backdrop{background:#28190a80}dialog .in{padding:22px 26px 26px}dialog .x{float:right;z-index:3;cursor:pointer;background:#fffaf0e6;border:0;border-radius:50%;width:34px;height:34px;margin:10px 12px -44px 0;font-size:20px;position:sticky;top:10px;box-shadow:0 1px 4px #0003}dialog h2{font-size:28px}dialog h4{color:var(--soft);letter-spacing:.08em;margin:20px 0 8px;font-size:13px;font-weight:500}dialog p{margin:8px 0}.looks{justify-content:center;gap:12px;margin:14px 0 4px;display:flex}.looks figure{text-align:center;flex:0 220px;margin:0}.looks img{background:#f2e9d6;border-radius:10px;width:100%;display:block}.looks figcaption{color:var(--soft);margin-top:4px;font-size:13px}dialog .big{background:#f2e9d6;border-radius:12px;max-width:100%;max-height:62vh;margin:14px auto 6px;display:block}dialog video{background:#000;border-radius:12px;width:100%;display:block}.hero{aspect-ratio:16/9;background:#e6dbc4;border-radius:18px 18px 0 0;width:100%;max-height:56vh;position:relative;overflow:hidden}.hero img,.hero video{object-fit:cover;border-radius:0;width:100%;height:100%;display:block}.looks{flex-wrap:wrap;gap:6px;display:flex;position:absolute;bottom:14px;left:16px}.look{cursor:pointer;color:var(--ink);background:#fff8ead1;border:0;border-radius:999px;padding:4px 13px;font-size:13px;box-shadow:0 1px 4px #00000040}.look.on{background:var(--ink);color:#fff8ea}.watch{cursor:pointer;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:8px 18px;font-size:15px;font-weight:600;position:absolute;bottom:14px;right:16px;box-shadow:0 3px 10px #0000004d}.first{text-align:center;color:#55432f;max-width:640px;margin:70px auto}.first h2{margin-bottom:12px;font-size:26px}.people{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;display:grid}.person{cursor:pointer;border-radius:12px;align-items:center;gap:10px;padding:6px 8px;display:flex}.person:hover{background:#f1e7d2}.person img{object-fit:cover;object-position:50% 30%;background:#f2e9d6;border-radius:50%;flex:none;width:52px;height:52px}.person b{font-size:14px;line-height:1.3;display:block}.person i{color:var(--soft);font-size:12px;font-style:normal;line-height:1.3;display:block}.spots{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;display:grid}.spot{cursor:pointer}.spot img{aspect-ratio:16/9;object-fit:cover;border-radius:10px;width:100%;display:block}.spot span{color:#55432f;font-size:13px}.line{counter-reset:n;margin:0;padding:0;list-style:none}.line li{counter-increment:n;padding:0 0 14px 44px;position:relative}.line li:before{content:counter(n);background:var(--teal);color:#fff;border-radius:50%;place-items:center;width:28px;height:28px;font-size:13px;font-weight:600;display:grid;position:absolute;top:-2px;left:0}.line li:not(:last-child):after{content:"";background:var(--line);width:2px;position:absolute;top:28px;bottom:2px;left:13px}.acts{flex-wrap:wrap;gap:10px;margin-top:18px;display:flex}.say{background:#f1e7d2;border-radius:12px;align-items:center;gap:10px;margin:8px 0;padding:9px 10px 9px 14px;display:flex}.say code{white-space:pre-wrap;word-break:break-all;flex:1;font:14px/1.5 ui-monospace,Menlo,monospace}.steps{counter-reset:n;margin:16px 0 0;padding:0;list-style:none}.steps>li{counter-increment:n;padding:0 0 18px 50px;position:relative}.steps>li:before{content:counter(n);background:var(--accent);color:#fff;border-radius:50%;place-items:center;width:34px;height:34px;font-weight:700;display:grid;position:absolute;top:0;left:0}.steps b{font-size:17px}.steps p{color:#55432f;margin:3px 0 6px}.steps a{color:var(--accent);text-underline-offset:2px}.install{border:1px solid var(--line);background:#fffaf0;border-radius:999px;flex:none;align-items:center;gap:10px;padding:4px 4px 4px 16px;display:flex}.install .lab{white-space:nowrap;font-size:14px;font-weight:600}.install code{color:#55432f;white-space:nowrap;background:#f1e7d2;border-radius:8px;padding:4px 10px;font:13px ui-monospace,Menlo,monospace}.install .btn.go{padding:6px 16px}.install .help{border:1px solid var(--line);cursor:pointer;width:30px;height:30px;color:var(--soft);background:0 0;border-radius:50%;font-weight:600}</style>
+  <script type="module" crossorigin src="/papertheatre/assets/workbench-BQxIhfq6.js"></script>
+</head>
+<body>
+<div class="main">
+  <div class="top">
+    <h1>纸上剧场 · 安徒生宇宙</h1><span class="stat" id="stat"></span>
+    <input id="q" placeholder="搜索名字或 id" aria-label="搜索">
+    <div class="install" title="把仓库下载下来，Skill 就装好了"><span class="lab">安装 Skill</span><code id="installCmd"></code><button class="btn go" id="installCopy">复制</button><button class="help" id="how" aria-label="安装说明">?</button></div>
+  </div>
+  <div class="bar"><div class="looksbar" id="looks"></div><div class="tabs" id="tabs"></div></div>
+  <div class="chips" id="filters"></div>
+  <div id="view"></div>
+  <div class="foot"><span>角色由图像模型画一次，之后所有画面都由代码演出，没有用视频模型。</span><span id="built"></span><button id="rebuild">刷新目录</button></div>
 </div>
-<p>然后一条命令，把图切开、按颜色描成形状、装成有关节的纸偶。从这以后，角色就是一个普通文件，跟图像模型再没关系了。</p>
-<p>地点也是一样的思路：Step-5 先写一页地点描述，远景、中景、近景各有什么，角色站在哪。库里没有的东西，让 Codex 画在一张“道具表”上，切成一个个元素进库；库里够用时，直接拼。</p>
-<p>片子本身是一份剧本数据：第几秒谁在哪、做什么、什么表情、镜头看哪里。导演程序照着演，逐帧画出来，配上音和字幕。想改哪里，就改几个数字，重新出片一帧不差。</p>
-<pre><code>{ t: 4.2,  who: 'mer',  say: '爸爸，生日快乐！' },
-{ t: 6.5,  who: 'mer',  do: 'act', name: 'reach', for: 2.6 },
-{ t: 7,    who: 'king', do: 'act', name: 'surprise', for: 2.3 },</code></pre>
-<p>画风是出图那一刻才套上去的。同一帧，彩纸、水彩、水粉、蜡笔、彩铅，一键切换：</p>
-<div class="styles">
-  <div><img src="img/art-paper-52.6.jpg" alt="彩纸">彩纸</div>
-  <div><img src="img/art-watercolor-52.6.jpg" alt="水彩">水彩</div>
-  <div><img src="img/art-gouache-52.6.jpg" alt="水粉">水粉</div>
-  <div><img src="img/art-crayon-52.6.jpg" alt="蜡笔">蜡笔</div>
-  <div><img src="img/art-pencil-52.6.jpg" alt="彩铅">彩铅</div>
-</div>
-
-<h2>02 写好 Skill，剩下的交给 Step-5</h2>
-<p>库的底座搭好以后，我把怎么做角色、怎么做地点、怎么拍片，写成了几份 Skill，就是给 AI 看的分步说明书。之后往库里加东西，全部交给 Step-5：开一个新会话，给它一份任务书，它自己读 Skill、自己调 Codex 画图、自己写故事、看静帧、配音、出片。</p>
-<p>下面是我实际发给 Step-5 的两份任务书，精简了一下，可以拿去改成你自己的：</p>
-<p><strong>做角色 + 拍片：</strong></p>
-<div class="say">给《冰雪女王》的四个人物做新版本，再用它们做一支一分钟左右的《冰雪女王》，从角色到成片全部由你完成。先读 SKILL.md。<br>
-角色按 character-gen.md 做，参考图请求都附上 refs/prince-g-ref.png，写明同一套画法、比例和纸张质感：格尔达，勇敢、执着的小姑娘，红靴子；加伊，眼里进了魔镜碎片以后冷冰冰的，后来被眼泪融化；冰雪女王，高挑、美丽、冰冷，白和淡蓝，冰晶王冠做成头饰零件；强盗小姑娘，野、凶，其实心软。<br>
-地点用库里现成的。故事由你写，先写分场稿，直接接着做，不用等我确认。要感人，结尾格尔达的眼泪融化加伊心里的冰，是最重要的画面。<br>
-只做准，不要写检查脚本，不要做多轮自查。</div>
-<p><strong>一句话原创：</strong></p>
-<div class="say">从一句话开始，做一支一分钟左右的原创短片，新地点、故事、片子全部由你完成，最后再出一版水彩画风。<br>
-这句话是：除夕夜，奶奶在暖和的小厨房里教卖火柴的小女孩烤鹅，烤好的鹅却从盘子里站起来，自己走了。<br>
-地点只用库里已有的元素拼。要好笑、温暖；烤鹅自己走掉是最大的笑点，要大、居中、看得清它怎么走。</div>
-<p>《冰雪女王》这一单，Step-5 做了 4 个新角色，13 张图只重画了 1 张，加上故事和成片，一共 42 分钟、3.71 美元。</p>
-<figure><img src="img/s5-sheets18.jpg" alt="冰雪女王四个角色"><figcaption>Step-5 做的《冰雪女王》四个角色，导入后的设定图</figcaption></figure>
-
-<h2>03 Step-5 交出来的作品</h2>
-<p>前后一共交给它 10 单活：</p>
-<table>
-  <tr><th>作品</th><th>内容</th><th class="num">用时</th><th class="num">费用</th></tr>
-  <tr><td>海王</td><td>1 个新角色</td><td class="num">12 分钟</td><td class="num">$0.74</td></tr>
-  <tr><td>一捧月光</td><td>照写好的剧本拍片</td><td class="num">16 分钟</td><td class="num">$1.43</td></tr>
-  <tr><td>卖火柴的小女孩</td><td>2 个新角色 + 故事 + 出片</td><td class="num">27 分钟</td><td class="num">$2.32</td></tr>
-  <tr><td>失落的王冠</td><td>一句话原创：新元素 + 新地点 + 出片</td><td class="num">18 分钟</td><td class="num">$1.35</td></tr>
-  <tr><td>豌豆公主</td><td>2 个新角色 + 故事 + 出片</td><td class="num">29 分钟</td><td class="num">$2.58</td></tr>
-  <tr><td>皇帝的新装</td><td>4 个新角色 + 故事 + 出片</td><td class="num">38 分钟</td><td class="num">$3.53</td></tr>
-  <tr><td>豌豆贵宾</td><td>一句话原创：新地点 + 出片</td><td class="num">12 分钟</td><td class="num">$1.09</td></tr>
-  <tr><td>雪夜的港口</td><td>一句话原创：新地点 + 出片</td><td class="num">15 分钟</td><td class="num">$1.81</td></tr>
-  <tr><td>会走的年夜饭</td><td>一句话原创：新地点 + 出片 + 水彩版</td><td class="num">19 分钟</td><td class="num">$2.02</td></tr>
-  <tr><td>冰雪女王</td><td>4 个新角色 + 故事 + 出片</td><td class="num">42 分钟</td><td class="num">$3.71</td></tr>
-  <tr class="sum"><td>合计</td><td>13 个新角色、4 个新地点、9 支短片</td><td class="num">约 3.8 小时</td><td class="num">$20.58</td></tr>
-</table>
-<p class="note">用时和费用来自 OpenCode 的运行日志，包括按意见修改的轮次。模型 stepfun-ai/step-5，推理档位 medium。</p>
-<div class="grid3">
-  <figure><img src="img/s5-snow-queen.jpg" alt="冰雪女王"><figcaption>《冰雪女王》</figcaption></figure>
-  <figure><img src="img/s5-emperor-clothes.jpg" alt="皇帝的新装"><figcaption>《皇帝的新装》</figcaption></figure>
-  <figure><img src="img/s5-lost-crown.jpg" alt="失落的王冠"><figcaption>《失落的王冠》</figcaption></figure>
-</div>
-<p>用下来，Step-5 的脾气很清楚：<strong>照着做很稳，故事写得好</strong>。一句话能编出有笑点的一分钟，比如烤鹅自己走掉，小女孩问“或者……它要去拜年？”😂</p>
-<p>第一版的镜头常有毛病，比如烟花放在画面外、头被切掉。但只要指出“第几秒、哪里不对”，下一轮基本都能改对，一轮修改 3 到 7 分钟，不到 1 美元。改好的规矩我写回 Skill 里，比如“谁说话谁在画面里”“有烟花时镜头要看得见天空”，下一支就不再犯。</p>
-
-<h3>一个角色，演很多故事</h3>
-<p>资产库的价值在复用。同一个卖火柴的小女孩，演了三个故事，长相一点没变：</p>
-<div class="grid3">
-  <figure><img src="img/s5-match-girl.jpg" alt="卖火柴的小女孩"><figcaption>《卖火柴的小女孩》</figcaption></figure>
-  <figure><img src="img/s5-snowy-harbour-2.jpg" alt="雪夜的港口"><figcaption>《雪夜的港口》：她遇见了小美人鱼</figcaption></figure>
-  <figure><img src="img/s5-grandma-kitchen.jpg" alt="会走的年夜饭"><figcaption>《会走的年夜饭》：她和奶奶烤鹅</figcaption></figure>
-</div>
-<p>后两个是 Step-5 从一句话原创的：它自己从库里挑人、挑地点，把旧角色放进新故事。小美人鱼、王子也各演了三个故事，介绍视频开头的篝火舞会，是 13 个角色同台。</p>
-<p>这就是 IP 宇宙的玩法：<strong>角色攒得越多，能讲的故事就越多</strong>。每多一个角色，所有故事都多了一个可能的配角。</p>
-
-<h2>04 打造自己的 IP：鲸鱼娘</h2>
-<p>新角色也可以从零开始。我用鲸鱼娘试了一遍。</p>
-<p>先让 Codex 画一张日系 Q 版立绘，定下她的样子：深海蓝的长卷发、发尾天蓝，头两侧一对鲸鳍，笑起来头顶冒出一小股水花，身后一条鲸鱼尾巴。然后照角色 Skill 走一遍：参考图、零件图、表情图，导入成纸偶。</p>
-<div class="grid2">
-  <figure><img src="img/whale-anime.jpg" alt="鲸鱼娘 Q 版立绘"><figcaption>Codex 画的 Q 版立绘</figcaption></figure>
-  <figure><img src="img/whale-paper.jpg" alt="鲸鱼娘彩纸版"><figcaption>同一个角色的彩纸版</figcaption></figure>
-</div>
-<figure><img src="img/whale-sheet.jpg" alt="鲸鱼娘设定图"><figcaption>导入后的设定图：六种表情，挥手、欢呼、游动都是现成的</figcaption></figure>
-<figure><img src="img/whale-scene.jpg" alt="鲸鱼娘在海底花园"><figcaption>放进海底花园，和小美人鱼、金鱼娘一起欢呼</figcaption></figure>
-<p>从立绘到能演戏，四张图、一条导入命令。同一个 IP 可以同时有两个版本：动漫版做头像、海报、周边，纸偶版进剧场演故事。两边是同一套设定，长相对得上。</p>
-
-<h2>05 以后还能怎么用</h2>
-<p>现在只是 V1。我真正想做的，还可以继续往下走：</p>
-<ul>
-  <li><strong>系列短片</strong>：角色和地点都在库里，一句话就能开一集新故事，横屏、竖屏、五种画风随便出。</li>
-  <li><strong>给视频模型当参考</strong>：每个角色都有参考图、六个表情、全身设定图和多画风版本，正好拿去给视频模型当角色参考，让人物长相稳定。</li>
-  <li><strong>真人和纸偶同台</strong>：真人在前景，纸偶角色在纸做的场景里陪演。</li>
-  <li><strong>绘本、海报、周边</strong>：每一帧都是干净的矢量形状，可以直接出图。</li>
-</ul>
-<p>它也不只适合安徒生。换一套角色和故事，就能做你自己的 IP 宇宙。</p>
-
-<h2>06 三步上手</h2>
-<p><strong>① 把库拿下来</strong>（需要 Node 22 以上、Chrome、ffmpeg）：</p>
-<pre><code>git clone https://github.com/paper-theatre/paper-theatre
-cd paper-theatre
-npm install
-npm start</code></pre>
-<p>打开 <code>http://localhost:5183/workbench.html</code>，所有故事、角色、地点、画风和成片都在这里。</p>
-<p><strong>② 叫上 Step-5：</strong></p>
-<pre><code>curl -fsSL https://opencode.ai/install | bash
-opencode auth login                  # 选 StepFun，填上 API Key
-opencode -m stepfun-ai/step-5        # 在仓库目录里打开</code></pre>
-<p><strong>③ 说一句话：</strong></p>
-<div class="say">用纸上剧场做一支一分钟的短片：除夕夜，奶奶在暖和的小厨房里教卖火柴的小女孩烤鹅，烤好的鹅却从盘子里站起来，自己走了。</div>
-<div class="say">给纸上剧场加一个新角色：鲸鱼娘，深蓝长卷发，头两侧一对鲸鳍，身后一条鲸鱼尾巴。</div>
-<p>做新角色需要能在命令行里调用的图像模型，我用的是 Codex。Skill 在仓库的 <code>.claude/skills/paper-theatre/</code> 里，也收在 <a href="https://github.com/limin112/min-skill/tree/main/skills/paper-theatre">min-skill</a> 里，是普通的 Markdown，别的编程助手也能照着用。</p>
-<p class="note">目前的边界：角色只有正面，转不了头；动作像提线木偶，零件只绕关节转；新角色只能是人形或鱼尾，还做不了四条腿的动物。</p>
-
-<h2>开源</h2>
-<p>纸上剧场的代码、素材和 Skill 都已经开源，MIT 协议。故事取材自安徒生童话（公有领域），角色造型原创。</p>
-<p>大家直接 Star，拿去做自己的故事、自己的角色。做好的新角色、新地点、新画风，也欢迎交回来，让这个 IP 宇宙一起长大。</p>
-<p>GitHub：<a href="https://github.com/paper-theatre/paper-theatre">https://github.com/paper-theatre/paper-theatre</a></p>
-
-<footer>纸上剧场 · 安徒生 IP 宇宙 · 与 StepFun 合作。文中的用时和费用都来自 OpenCode 的运行日志。</footer>
-</main>
+<dialog id="dlg"><button class="x" id="dlgx" aria-label="关闭">×</button><div id="dlgbody"></div></dialog>
+</body>
 </html>
