@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "pipeline_version": "0.1.0",
-  "generated_at": "2026-12-05T20:10:28Z",
+  "generated_at": "2026-12-06T00:10:28Z",
   "source": "bigquery",
   "dataset": "bigquery-public-data.crypto_bitcoin",
   "params": {
@@ -311,28 +311,28 @@
   ],
   "tail": {
     "as_of": "2026-12-03",
-    "tip_height": 978928,
-    "tip_ts": "2026-12-05T20:10:00Z",
-    "queried_at": "2026-12-05T20:10:26Z",
-    "rows": 355,
-    "new_rows": 51,
-    "since_height": 978900,
-    "sql_sha256": "eb3803a28ea95a39df27d9f804e5ae2d76653cca065f8a9fae9168b0544373f8",
-    "bytes_billed": 763363328
+    "tip_height": 978945,
+    "tip_ts": "2026-12-06T00:05:36Z",
+    "queried_at": "2026-12-06T00:10:27Z",
+    "rows": 369,
+    "new_rows": 16,
+    "since_height": 978922,
+    "sql_sha256": "8cf279a5db0f298a645e2a32b0e6704d594bdac345cf6fd609192fc1f558969e",
+    "bytes_billed": 726663168
   },
   "has_address": true,
   "counts": {
     "months": 121,
     "days": 3654,
     "events": 89,
-    "activation_records": 25228,
+    "activation_records": 25242,
     "cohort_spending_tx_in_window": 18942,
     "cohort_spent_outputs_in_window": 75219,
     "tx_month_files": 121,
     "tx_indexed": 20848
   },
   "public": {
-    "published_at": "2026-12-05T20:10:28Z",
+    "published_at": "2026-12-06T00:10:28Z",
     "omitted": [
       "csv/cohort_spends_window.csv"
     ]
