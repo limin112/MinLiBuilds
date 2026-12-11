@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "pipeline_version": "0.1.0",
-  "generated_at": "2026-12-11T12:10:21Z",
+  "generated_at": "2026-12-11T16:10:24Z",
   "source": "bigquery",
   "dataset": "bigquery-public-data.crypto_bitcoin",
   "params": {
@@ -311,14 +311,14 @@
   ],
   "tail": {
     "as_of": "2026-12-03",
-    "tip_height": 979681,
-    "tip_ts": "2026-12-11T12:03:16Z",
-    "queried_at": "2026-12-11T12:10:20Z",
+    "tip_height": 979696,
+    "tip_ts": "2026-12-11T16:09:50Z",
+    "queried_at": "2026-12-11T16:10:23Z",
     "rows": 2312,
     "new_rows": 0,
-    "since_height": 979652,
-    "sql_sha256": "bf809225945eb1812774382ae0ebfca7d73e8d835f2360b6f48021e03515a2df",
-    "bytes_billed": 730857472
+    "since_height": 979675,
+    "sql_sha256": "0db334a3020240750c6a33b0da7a64b2b85e5183ce3c83331695a7b409ac9ea4",
+    "bytes_billed": 139460608
   },
   "has_address": true,
   "counts": {
@@ -332,7 +332,7 @@
     "tx_indexed": 20848
   },
   "public": {
-    "published_at": "2026-12-11T12:10:21Z",
+    "published_at": "2026-12-11T16:10:25Z",
     "omitted": [
       "csv/cohort_spends_window.csv"
     ]
