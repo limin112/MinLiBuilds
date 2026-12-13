@@ -1,0 +1,6 @@
+kuaile.woff 是“站酷快乐体”（ZCOOL KuaiLe）的子集，只保留了画板用到的字。
+
+Copyright 2018 The ZCOOL KuaiLe Project Authors (https://github.com/googlefonts/zcool-kuaile)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is available with a FAQ at: https://openfontlicense.org
