@@ -1,0 +1,126 @@
+{
+  "boc": {
+    "file": "boc.glb",
+    "far": "boc.far.glb"
+  },
+  "centralplaza": {
+    "file": "centralplaza.glb",
+    "far": "centralplaza.far.glb"
+  },
+  "hopewell": {
+    "file": "hopewell.glb",
+    "far": "hopewell.far.glb"
+  },
+  "icc": {
+    "file": "icc.glb",
+    "far": "icc.far.glb"
+  },
+  "ifc2": {
+    "file": "ifc2.glb",
+    "far": "ifc2.far.glb"
+  },
+  "clocktower": {
+    "file": "clocktower.glb",
+    "far": "clocktower.far.glb"
+  },
+  "culturalcentre": {
+    "file": "culturalcentre.glb",
+    "far": "culturalcentre.far.glb"
+  },
+  "hkcec": {
+    "file": "hkcec.glb",
+    "far": "hkcec.far.glb"
+  },
+  "hsbc": {
+    "file": "hsbc.glb",
+    "far": "hsbc.far.glb"
+  },
+  "lippo": {
+    "file": "lippo.glb",
+    "far": "lippo.far.glb"
+  },
+  "peaktower": {
+    "file": "peaktower.glb",
+    "far": "peaktower.far.glb"
+  },
+  "wheel": {
+    "file": "wheel.glb",
+    "far": "wheel.far.glb"
+  },
+  "cheungkong": {
+    "file": "cheungkong.glb",
+    "far": "cheungkong.far.glb"
+  },
+  "exchange": {
+    "file": "exchange.glb",
+    "far": "exchange.far.glb"
+  },
+  "ifc1": {
+    "file": "ifc1.glb",
+    "far": "ifc1.far.glb"
+  },
+  "jardine": {
+    "file": "jardine.glb",
+    "far": "jardine.far.glb"
+  },
+  "legco": {
+    "file": "legco.glb",
+    "far": "legco.far.glb"
+  },
+  "thecenter": {
+    "file": "thecenter.glb",
+    "far": "thecenter.far.glb"
+  },
+  "bocold": {
+    "file": "bocold.glb",
+    "far": "bocold.far.glb"
+  },
+  "cgo": {
+    "file": "cgo.glb",
+    "far": "cgo.far.glb"
+  },
+  "coliseum": {
+    "file": "coliseum.glb",
+    "far": "coliseum.far.glb"
+  },
+  "innovationtower": {
+    "file": "innovationtower.glb",
+    "far": "innovationtower.far.glb"
+  },
+  "mosque": {
+    "file": "mosque.glb",
+    "far": "mosque.far.glb"
+  },
+  "mplus": {
+    "file": "mplus.glb",
+    "far": "mplus.far.glb"
+  },
+  "palacemuseum": {
+    "file": "palacemuseum.glb",
+    "far": "palacemuseum.far.glb"
+  },
+  "peninsula": {
+    "file": "peninsula.glb",
+    "far": "peninsula.far.glb"
+  },
+  "spacemuseum": {
+    "file": "spacemuseum.glb",
+    "far": "spacemuseum.far.glb"
+  },
+  "stjohn": {
+    "file": "stjohn.glb",
+    "far": "stjohn.far.glb"
+  },
+  "thearch": {
+    "file": "thearch.glb",
+    "far": "thearch.far.glb"
+  },
+  "wkstation": {
+    "file": "wkstation.glb",
+    "far": "wkstation.far.glb"
+  },
+  "xiqu": {
+    "file": "xiqu.glb",
+    "far": "xiqu.far.glb"
+  }
+}

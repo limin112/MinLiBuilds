@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>香港漫游 · 浏览器里一座能开车、能飞的 3D 香港</title>
+    <meta name="description" content="一座用真实测绘数据和 AI 生成模型搭出来的香港：浏览器里跟着影片镜头飞一遍维港，或者自己走路、开车、飞行。附 Blender 路径追踪渲染的成片。" />
+    <meta property="og:title" content="香港漫游 · 浏览器里一座能开车、能飞的 3D 香港" />
+    <meta property="og:description" content="跟着影片镜头飞一遍维港，或者自己走路、开车、飞行。附路径追踪渲染的成片。" />
+    <meta property="og:image" content="https://labs.minlibuilds.com/assets/labs/hongkong.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" href="/assets/favicon.png" />
+    <script type="module" crossorigin src="/hongkong/assets/index-DqUXsHzj.js"></script>
+    <link rel="stylesheet" crossorigin href="/hongkong/assets/index-DQPLjKsa.css">
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+
+    <div id="hud">
+      <div id="brand" class="panel">
+        <b>香港漫游</b>
+        <span><span id="area">—</span> · 真实 OSM 楼块与路网</span>
+        <span id="counts"></span>
+      </div>
+
+      <div id="status" class="panel">
+        <div><i>模式</i><b id="s-mode">—</b></div>
+        <div><i>位置</i><b id="s-pos">—</b></div>
+        <div><i>高度</i><b id="s-alt">—</b></div>
+        <div><i>速度</i><b id="s-speed">—</b></div>
+        <div><i>附近</i><b id="s-place">—</b></div>
+        <div><i>帧率</i><b id="s-fps">—</b></div>
+        <div id="row-dest" hidden><i>目的地</i><b id="s-dest"></b></div>
+      </div>
+
+      <canvas id="minimap"></canvas>
+
+      <div id="help" class="panel">
+        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动</span>
+        <span><kbd>鼠标</kbd> <span id="mouse-hint">转向</span></span>
+        <span><kbd>Shift</kbd> 加速</span>
+        <span><kbd>Space</kbd>/<kbd>E</kbd> 上升 · 步行时 <kbd>Space</kbd> 跳</span>
+        <span><kbd>Q</kbd>/<kbd>C</kbd> 下降</span>
+        <span><kbd>V</kbd> 飞行 / 落地步行</span>
+        <span><kbd>C</kbd> 步行时切换第一 / 第三人称</span>
+        <span><kbd>E</kbd> 步行时走到车旁上车 / 下车</span>
+        <span>开车：<kbd>W</kbd> 油门 <kbd>S</kbd> 刹车倒车 <kbd>A</kbd><kbd>D</kbd> 转向 <kbd>Space</kbd> 手刹</span>
+        <span><kbd>F</kbd> 搜索地点并导航</span>
+        <span><kbd>T</kbd> 白天 / 夜景</span>
+        <span><kbd>G</kbd> 发射光球，引爆全城灯光秀</span>
+        <span><kbd>M</kbd> 静音</span>
+        <span><kbd>H</kbd> 隐藏界面</span>
+        <span><kbd>B</kbd> 镜头设计</span>
+        <span><kbd>Esc</kbd> 释放鼠标</span>
+      </div>
+
+      <div id="prompt"></div>
+
+      <div id="attribution">© OpenStreetMap contributors</div>
+    </div>
+
+    <div id="search">
+      <input id="search-input" type="text" placeholder="搜索地点：中銀大廈、尖沙咀、Victoria Peak…" autocomplete="off" spellcheck="false" />
+      <ul id="search-results"></ul>
+      <p><kbd>↑</kbd><kbd>↓</kbd> 选择　<kbd>Enter</kbd> 设为目的地　<kbd>Esc</kbd> 取消</p>
+    </div>
+
+    <div id="overlay">
+      <div class="card">
+        <h1 id="overlay-title">正在加载香港…</h1>
+        <p id="overlay-text">准备中…</p>
+        <div id="menu" hidden>
+          <button id="btn-tour" class="primary" type="button">▶ 跟着影片镜头飞一遍</button>
+          <button id="btn-roam" type="button">自由漫游</button>
+        </div>
+        <button id="btn-film" class="ghost" type="button">看渲染成片（69 秒）</button>
+        <p class="note" id="menu-note">影片镜头：和 Blender 渲染成片用的是同一套相机路径，这里由浏览器实时画出来。<br />自由漫游需要键盘和鼠标：<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动，<kbd>V</kbd> 飞行 / 步行，<kbd>E</kbd> 上下车，<kbd>G</kbd> 灯光秀。</p>
+        <a class="back" href="/labs/">← Labs · 实践哥的 AI 实验作品</a>
+      </div>
+    </div>
+
+    <div id="tour-bar" hidden>
+      <div id="tour-caption"><b id="tour-title"></b><span id="tour-count"></span></div>
+      <div id="tour-actions">
+        <button id="tour-take" type="button">从这里自由飞</button>
+        <button id="tour-exit" type="button">退出 <kbd>Esc</kbd></button>
+      </div>
+    </div>
+
+    <div id="film" hidden>
+      <div class="film-box">
+        <video id="film-video" controls playsinline preload="none"></video>
+        <div class="film-foot">
+          <span>Blender Cycles 路径追踪渲染，2560×1440 成片的网页版。城市数据来自香港地政总署和 OpenStreetMap，地标、车船、美食、行人由 Meshy 从参考图生成。</span>
+          <button id="film-close" type="button">关闭</button>
+        </div>
+      </div>
+    </div>
+
+  </body>
+</html>

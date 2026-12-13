@@ -1,0 +1,42 @@
+{
+  "sedan": {
+    "file": "sedan.glb",
+    "flip": true
+  },
+  "suv": {
+    "file": "suv.glb",
+    "flip": true
+  },
+  "truck": {
+    "file": "truck.glb",
+    "flip": true
+  },
+  "van": {
+    "file": "van.glb",
+    "flip": true
+  },
+  "junk": {
+    "file": "junk.glb",
+    "flip": true
+  },
+  "minibus": {
+    "file": "minibus.glb",
+    "flip": true
+  },
+  "starferry": {
+    "file": "starferry.glb",
+    "flip": true
+  },
+  "taxi": {
+    "file": "taxi.glb",
+    "flip": true
+  },
+  "tram": {
+    "file": "tram.glb",
+    "flip": true
+  },
+  "bus": {
+    "file": "bus.glb",
+    "flip": true
+  }
+}

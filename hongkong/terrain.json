@@ -1,0 +1,36 @@
+{
+ "file": "terrain.bin",
+ "unit": 0.02,
+ "flatTo": 8,
+ "ease": 10,
+ "grids": [
+  {
+   "name": "inner",
+   "x0": -3290,
+   "z0": -3785,
+   "cell": 5,
+   "nx": 1317,
+   "nz": 1515,
+   "offset": 0
+  },
+  {
+   "name": "outer",
+   "x0": -6500,
+   "z0": -7000,
+   "cell": 25,
+   "nx": 521,
+   "nz": 561,
+   "offset": 3990510
+  }
+ ],
+ "source": "Lands Department HKSAR, Digital Terrain Model 5 m",
+ "cover": {
+  "file": "terrain-cover.bin",
+  "grid": "inner",
+  "kinds": [
+   "paving",
+   "forest",
+   "grass"
+  ]
+ }
+}
