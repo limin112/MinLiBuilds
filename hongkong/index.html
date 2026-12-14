@@ -10,8 +10,8 @@
     <meta property="og:image" content="https://labs.minlibuilds.com/assets/labs/hongkong.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/png" href="/assets/favicon.png" />
-    <script type="module" crossorigin src="/hongkong/assets/index-DqUXsHzj.js"></script>
-    <link rel="stylesheet" crossorigin href="/hongkong/assets/index-DQPLjKsa.css">
+    <script type="module" crossorigin src="/hongkong/assets/index-9-VLT4Pg.js"></script>
+    <link rel="stylesheet" crossorigin href="/hongkong/assets/index-CBRLg0Yf.css">
   </head>
   <body>
     <canvas id="scene"></canvas>
@@ -31,6 +31,7 @@
         <div><i>附近</i><b id="s-place">—</b></div>
         <div><i>帧率</i><b id="s-fps">—</b></div>
         <div id="row-dest" hidden><i>目的地</i><b id="s-dest"></b></div>
+        <div id="row-detail" hidden><i>细节模型</i><b id="s-detail"></b></div>
       </div>
 
       <canvas id="minimap"></canvas>
@@ -41,7 +42,7 @@
         <span><kbd>Shift</kbd> 加速</span>
         <span><kbd>Space</kbd>/<kbd>E</kbd> 上升 · 步行时 <kbd>Space</kbd> 跳</span>
         <span><kbd>Q</kbd>/<kbd>C</kbd> 下降</span>
-        <span><kbd>V</kbd> 飞行 / 落地步行</span>
+        <span><kbd>V</kbd> 开飞碟飞行 / 落地步行</span>
         <span><kbd>C</kbd> 步行时切换第一 / 第三人称</span>
         <span><kbd>E</kbd> 步行时走到车旁上车 / 下车</span>
         <span>开车：<kbd>W</kbd> 油门 <kbd>S</kbd> 刹车倒车 <kbd>A</kbd><kbd>D</kbd> 转向 <kbd>Space</kbd> 手刹</span>
@@ -74,10 +75,12 @@
           <button id="btn-roam" type="button">自由漫游</button>
         </div>
         <button id="btn-film" class="ghost" type="button">看渲染成片（69 秒）</button>
-        <p class="note" id="menu-note">影片镜头：和 Blender 渲染成片用的是同一套相机路径，这里由浏览器实时画出来。<br />自由漫游需要键盘和鼠标：<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动，<kbd>V</kbd> 飞行 / 步行，<kbd>E</kbd> 上下车，<kbd>G</kbd> 灯光秀。</p>
+        <p class="note" id="menu-note">影片镜头：和 Blender 渲染成片用的是同一套相机路径，这里由浏览器实时画出来。<br />自由漫游需要键盘和鼠标：<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动，<kbd>V</kbd> 开飞碟飞行 / 落地步行，<kbd>Shift</kbd> 加速，<kbd>E</kbd> 上下车，<kbd>G</kbd> 灯光秀。</p>
         <a class="back" href="/labs/">← Labs · 实践哥的 AI 实验作品</a>
       </div>
     </div>
+
+    <div id="detail-load" hidden>细节模型加载中 <b id="detail-count"></b><span class="bar"><i id="detail-bar"></i></span></div>
 
     <div id="tour-bar" hidden>
       <div id="tour-caption"><b id="tour-title"></b><span id="tour-count"></span></div>

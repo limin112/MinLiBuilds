@@ -32,8 +32,7 @@
     "far": "hkcec.far.glb"
   },
   "hsbc": {
-    "file": "hsbc.glb",
-    "far": "hsbc.far.glb"
+    "file": "hsbc.glb"
   },
   "lippo": {
     "file": "lippo.glb",
@@ -44,8 +43,7 @@
     "far": "peaktower.far.glb"
   },
   "wheel": {
-    "file": "wheel.glb",
-    "far": "wheel.far.glb"
+    "file": "wheel.glb"
   },
   "cheungkong": {
     "file": "cheungkong.glb",
@@ -64,8 +62,7 @@
     "far": "jardine.far.glb"
   },
   "legco": {
-    "file": "legco.glb",
-    "far": "legco.far.glb"
+    "file": "legco.glb"
   },
   "thecenter": {
     "file": "thecenter.glb",
@@ -112,15 +109,13 @@
     "far": "stjohn.far.glb"
   },
   "thearch": {
-    "file": "thearch.glb",
-    "far": "thearch.far.glb"
+    "file": "thearch.glb"
   },
   "wkstation": {
     "file": "wkstation.glb",
     "far": "wkstation.far.glb"
   },
   "xiqu": {
-    "file": "xiqu.glb",
-    "far": "xiqu.far.glb"
+    "file": "xiqu.glb"
   }
 }
