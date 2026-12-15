@@ -3,15 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>香港漫游 · 浏览器里一座能开车、能飞的 3D 香港</title>
-    <meta name="description" content="一座用真实测绘数据和 AI 生成模型搭出来的香港：浏览器里跟着影片镜头飞一遍维港，或者自己走路、开车、飞行。附 Blender 路径追踪渲染的成片。" />
-    <meta property="og:title" content="香港漫游 · 浏览器里一座能开车、能飞的 3D 香港" />
-    <meta property="og:description" content="跟着影片镜头飞一遍维港，或者自己走路、开车、飞行。附路径追踪渲染的成片。" />
-    <meta property="og:image" content="https://labs.minlibuilds.com/assets/labs/hongkong.jpg" />
+    <title>飞越香港 · 开着飞碟穿过光环，一口气飞遍整个香港</title>
+    <meta name="description" content="浏览器里开着飞碟穿环竞速，一口气飞遍真实测绘数据搭出来的香港：尖沙咀、西九、弥敦道、维港、中环、太平山，金环是地标打卡，终点是维港灯光秀。也能自由走路、开车、飞行。" />
+    <meta property="og:title" content="飞越香港 · 开着飞碟一口气飞遍整个香港" />
+    <meta property="og:description" content="穿过光环攒连击，打卡 17 座地标，终点是维港灯光秀。浏览器打开就能玩，手机也行。你能拿几分？" />
+    <meta property="og:image" content="https://labs.minlibuilds.com/assets/labs/hongkong-race.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/png" href="/assets/favicon.png" />
-    <script type="module" crossorigin src="/hongkong/assets/index-DVKcFPA_.js"></script>
-    <link rel="stylesheet" crossorigin href="/hongkong/assets/index-CBRLg0Yf.css">
+    <script type="module" crossorigin src="/hongkong/assets/index-BR2CTBgp.js"></script>
+    <link rel="stylesheet" crossorigin href="/hongkong/assets/index-C8s2dEzr.css">
   </head>
   <body>
     <canvas id="scene"></canvas>
@@ -71,11 +71,12 @@
         <h1 id="overlay-title">正在加载香港…</h1>
         <p id="overlay-text">准备中…</p>
         <div id="menu" hidden>
-          <button id="btn-tour" class="primary" type="button">▶ 跟着影片镜头飞一遍</button>
+          <button id="btn-race" class="primary" type="button">▶ 飞越香港 · 开始挑战</button>
+          <button id="btn-tour" type="button">跟着影片镜头飞一遍</button>
           <button id="btn-roam" type="button">自由漫游</button>
         </div>
         <button id="btn-film" class="ghost" type="button">看渲染成片（69 秒）</button>
-        <p class="note" id="menu-note">影片镜头：和 Blender 渲染成片用的是同一套相机路径，这里由浏览器实时画出来。<br />自由漫游需要键盘和鼠标：<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动，<kbd>V</kbd> 开飞碟飞行 / 落地步行，<kbd>Shift</kbd> 加速，<kbd>E</kbd> 上下车，<kbd>G</kbd> 灯光秀。</p>
+        <p class="note" id="menu-note">飞越香港：移动鼠标（或 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>）转向，<kbd>Shift</kbd> / <kbd>空格</kbd> 加速，<kbd>R</kbd> 回到上一个光环，<kbd>Esc</kbd> 暂停。<br />自由漫游：<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动，<kbd>V</kbd> 飞行 / 步行，<kbd>E</kbd> 上下车，<kbd>G</kbd> 灯光秀。</p>
         <a class="back" href="/labs/">← Labs · 实践哥的 AI 实验作品</a>
       </div>
     </div>
