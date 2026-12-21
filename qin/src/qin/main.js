@@ -360,7 +360,7 @@ const dragonFoe = {
 // announced (and unlocked) when the story gives it.
 const TUT = {
   // the first thing on screen when the fight starts: the two attack keys
-  basics: { k: 'J　K', t: '斩 · 重 击', touch: '「斩」「重」', need: 99, sub: 'J 攻 击 · K 重 击 · 空 格 翻 滚 · W A S D 移 动', tsub: '左 半 屏 拖 动 移 动 · 「闪」翻 滚' },
+  basics: { k: 'J　K', t: '攻 击 · 重 击', touch: '斩　重', need: 99 },
   move: { k: 'W A S D', t: '移 动', touch: '左 侧 拖 动', need: 0.9 },
   light: { k: 'J', t: '斩', touch: '「斩」', need: 3, sub: '攻 击 · 连 按 可 连 斩（鼠 标 左 键 亦 可）' },
   heavy: { k: 'K', t: '重 击', touch: '「重」', need: 1, sub: '蓄 力 一 击 · 破 防（鼠 标 右 键 亦 可）' },
@@ -370,7 +370,7 @@ const TUT = {
   skill3: { k: 'V', t: '影 遁', touch: '「影」', need: 1, sub: '新 招 · 留 下 残 影 · 隐 身 游 走 · 出 手 暴 击' },
   ult: { k: 'R', t: '风 萧 萧', touch: '「风」', need: 1, sub: '怒 气 已 满 · 大 招' },
 };
-const TUT_ACT = { basics: 'light', move: null, light: 'light', heavy: 'heavy', roll: 'roll', skill1: 'skill1', skill2: 'skill2', skill3: 'skill3', ult: 'ult' };
+const TUT_ACT = { basics: ['light', 'heavy'], move: null, light: 'light', heavy: 'heavy', roll: 'roll', skill1: 'skill1', skill2: 'skill2', skill3: 'skill3', ult: 'ult' };
 const didAct = {};                       // how often each move has been used
 const HINT = { cur: null, t: 0, last: -9, shown: {} };
 function unlockSkill(k) {
@@ -390,7 +390,7 @@ function hint(k, force = false) {
   el.classList.remove('ok'); el.innerHTML = `<div class="k">${TOUCH ? T.touch : T.k}</div><div><div class="t">${T.t}</div>${sub ? `<div class="s">${sub}</div>` : ''}</div>`;
   el.classList.add('on');
   document.querySelectorAll('#touch .btn.hint').forEach(b => b.classList.remove('hint'));
-  if (TOUCH && TUT_ACT[k]) document.querySelector(`#touch .btn[data-a="${TUT_ACT[k]}"]`)?.classList.add('hint');
+  if (TOUCH && TUT_ACT[k]) for (const a of [TUT_ACT[k]].flat()) document.querySelector(`#touch .btn[data-a="${a}"]`)?.classList.add('hint');
 }
 function hideHint() {
   HINT.cur = null; HINT.last = G.time; $('#tut').classList.remove('on');
@@ -409,6 +409,7 @@ function tutEvent(kind, amt = 1) {
 /** Per frame in the fight: what would help right now? */
 function hintTick(dt) {
   if (HINT.cur && (HINT.t -= dt) <= 0) hideHint();
+  if (!TOUCH && G.state === 'fight') $('#keys').classList.toggle('on', G.wave === 1 && !((didAct.light || 0) >= 3 && (didAct.heavy || 0) >= 1) && G.time - (G.fightT0 || 0) < 40);
   if (G.state !== 'fight' || cine || HINT.cur) return;
   const near = [], p = player.pos;
   for (const s of soldiers) if (!s.dead && s.targetable) { const d = horizDist(s.pos, p) - s.radius; if (d < 7) near.push({ e: s, d }); }
@@ -442,7 +443,7 @@ hudCss.textContent = `
 #skillbar .sk.s1 { background-image: url(assets/ui/skill_ice.jpg) !important; } #skillbar .sk.s2 { background-image: url(assets/ui/skill_dash.jpg) !important; }
 #skillbar .sk.s3 { background-image: url(assets/ui/skill_shadow.jpg) !important; } #skillbar .sk.ult { background-image: url(assets/ui/skill_wind.jpg) !important; }
 #skillbar .sk .cd { border-radius: 50%; }
-#skillbar .sk.locked { opacity: .35; filter: grayscale(1); } #skillbar .sk.locked::after { content: '🔒'; position: absolute; font-size: 16px; right: -4px; top: -6px; }
+#skillbar .sk.locked { display: none; }           /* not learned yet: not shown at all */
 #skillbar .sk.ult.ready { border-color: #ff7aa0; box-shadow: 0 0 22px rgba(255,110,150,.8); animation: pulse 1s infinite; }
 #dbar { position: fixed; left: 50%; bottom: 34px; width: min(520px, 46vw); transform: translateX(-50%); opacity: 0; transition: opacity .8s; pointer-events: none; }
 #dbar.on { opacity: 1; } #dbar .name { font: 14px var(--serif); letter-spacing: .4em; color: #f3d9a0; text-shadow: 0 1px 4px #000; margin-bottom: 4px; }
@@ -470,6 +471,12 @@ body.cine #skillbar, body.cine #tut, body.cine #keys, body.cine #obj, body.cine 
 #lives i { width: 12px; height: 12px; transform: rotate(45deg); border: 1.5px solid #f3dca0; background: transparent; box-shadow: 0 0 6px rgba(0,0,0,.6); }
 #lives i.on { background: linear-gradient(135deg, #ffe7a8, #c98b2e); }
 body.cine #lives { opacity: 0; }
+html.touch #st, html.touch #kills, html.touch #keys { display: none !important; }      /* phones: just life, the boss, the buttons */
+@media (orientation: landscape) {      /* phone on its side: the boss bars go up top, the bottom-right is the buttons' */
+  html.touch #boss { top: 14px !important; bottom: auto !important; left: 50% !important; width: 42vw !important; } html.touch #boss .name { font-size: 12px !important; margin-bottom: 3px !important; }
+  html.touch #dbar { top: 52px !important; bottom: auto !important; width: 42vw !important; }
+  html.touch #tut { top: 24%; padding: 8px 16px 8px 10px; gap: 10px; } html.touch #tut .t { font-size: 18px; } html.touch #tut .s { font-size: 11px; } html.touch #tut .k { font-size: 15px; padding: 5px 8px; }
+}
 /* a phone held upright (or any tall window): the HUD packs to the narrow width; the bars move to the top, clear of
    the buttons in the bottom corner */
 @media (orientation: portrait) {
@@ -498,7 +505,7 @@ document.head.appendChild(hudCss);
 document.body.insertAdjacentHTML('beforeend', `<div id="obj"></div>
 <div id="skillbar"><div class="sk s1">寒<div class="cd"></div><div class="n"></div><span class="nm">易水寒</span><span class="k">Q</span></div><div class="sk s2">匕<div class="cd"></div><div class="n"></div><span class="nm">图穷匕见</span><span class="k">E</span></div><div class="sk s3">影<div class="cd"></div><div class="n"></div><span class="nm">影遁</span><span class="k">V</span></div><div class="sk ult">风<div class="cd"></div><div class="n"></div><span class="nm">风萧萧</span><span class="k">R</span></div></div>
 <div id="dbar"><div class="name">祖 龙</div><div class="track"><div class="fill"></div></div></div><div id="dmgs"></div><div id="toast"></div><div id="tut"></div><div id="bigtitle"><div class="t">刺秦</div><div class="s">平 行 宇 宙 · 秦 未 亡</div></div>
-<div id="lives"></div><div id="keys"><kbd>J</kbd>斩　<kbd>K</kbd>重击　<kbd>空格</kbd>翻滚　<kbd>WASD</kbd>移动　<kbd>Shift</kbd>疾跑<br><kbd>Q</kbd>易水寒　<kbd>E</kbd>图穷匕见　<kbd>V</kbd>影遁　<kbd>R</kbd>风萧萧（怒满）</div>`);
+<div id="lives"></div><div id="keys"><kbd>J</kbd>攻击　<kbd>K</kbd>重击　<kbd>空格</kbd>翻滚　<kbd>WASD</kbd>移动</div>`);
 const objEl = $('#obj'), toastEl = $('#toast'), dmgLayer = $('#dmgs');
 const SK = { s1: $('#skillbar .s1'), s2: $('#skillbar .s2'), s3: $('#skillbar .s3'), ult: $('#skillbar .ult') };
 function objective(html) { objEl.innerHTML = ''; objEl.classList.remove('on'); }   // (fewer words on screen: the stage cards say it)
@@ -529,7 +536,8 @@ function setSkillUI() {
   for (const [k, a, f] of sets) {
     const el = SK[k]; const p = `${Math.round(Math.max(0, f) * 100)}%`;
     if (el.style.getPropertyValue('--p') !== p) el.style.setProperty('--p', p);
-    el.classList.toggle('ready', f <= 0.001); el.classList.toggle('locked', (k === 's1' && on < 1) || (k === 's2' && on < 2) || (k === 's3' && !player.stealthOn) || (k === 'ult' && on < 3));
+    const locked = (k === 's1' && on < 1) || (k === 's2' && on < 2) || (k === 's3' && !player.stealthOn) || (k === 'ult' && on < 3);
+    el.classList.toggle('ready', f <= 0.001); el.classList.toggle('locked', locked); touch?.setLocked(a, locked);
     const cdLeft = k === 's1' ? player.cd.skill1 : k === 's2' ? player.cd.skill2 : k === 's3' && !player.stealth ? player.cd.skill3 : 0, nEl = el.querySelector('.n'), txt = cdLeft > 0.05 ? cdLeft.toFixed(cdLeft < 1 ? 1 : 0) : '';
     if (nEl.textContent !== txt) nEl.textContent = txt;
     touch?.setCooldown(a, f);
