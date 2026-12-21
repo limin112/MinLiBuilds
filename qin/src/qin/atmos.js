@@ -444,7 +444,7 @@ export async function createAtmos({ scene, arena, renderer, camera, quality = 'h
     group, update, fires, shaft, spot, colossi, islands, sea, bolt, skyScene,
     /** call once a frame before the main render */
     renderSky(force = false) {
-      if (force || (skyFrame++ & 1) === 0 || boltT > 0) { cubeCam.position.copy(camera.position); cubeCam.update(renderer, skyScene); }
+      if (force || (skyFrame++ & 3) === 0 || boltT > 0) { cubeCam.position.copy(camera.position); cubeCam.update(renderer, skyScene); }
       scene.background = cubeRT.texture;
     },
     /** props the camera must not pass through: [{x, y, z, r}] */

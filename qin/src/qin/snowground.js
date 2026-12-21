@@ -1,15 +1,14 @@
-// 刺秦 · 祖龙 — the ground is a mesh now, not the scan: the scan's yard (blurred, streaked, stained where 12M splats
-// were thinned to 400k) is cut out of the splats, and a plain snowfield takes its place under the fighters:
-// an island top with a rounded snow lip and a short rock underside dropping into the cloud.
-// The cut is baked into the splat files (assets/splat/tiantan_snow_*.spz: every splat below 0.45 m dropped by
-// tools/splat/yard_cut.py), so nothing runs for it here.
-// Everything is made here: the height field, its normal map, the colour, the glints; no files to load.
+// 刺秦 · 祖龙 — the ground is a mesh, not the scan: the scan's yard (blurred, streaked, stained where 12M splats were
+// thinned to 400k) is gone from the splat files (only the hall is kept: tools/splat/hall_cut.py), and a plain snowfield
+// lies under the fighters: an island top with a rounded snow lip and a broken rock underside dropping into the cloud,
+// big enough for the whole altar (altar.js). Everything is made here: the height field, its normal map, the colour,
+// the glints; no files to load.
 import * as THREE from 'three';
 
 const HALL = new THREE.Vector2(0, -60);       // the altar's centre (main.js groundAt)
-const TIER_R = 43.9;                           // the lowest tier's wall
-const C = new THREE.Vector2(0, -31);           // island centre and half sizes (the scan spans x ±31, z -77..15.5)
-const HX = 36, HZ = 50, EXP = 5.0;
+const TIER_R = 44.32;                          // the lowest tier's wall, out to its lip (altar.js)
+const C = new THREE.Vector2(0, -45.5);         // island centre and half sizes: the whole altar (r 44.3 round the hall)
+const HX = 55, HZ = 65, EXP = 4.0;             // and the yard south of it (to z 19)
 const N_TH = 320, N_R = 96;                    // radial segments, rings on the top
 // under the top: [radius (1 = the rim), height, rock]: a rounded snow lip, then broken rock tapering to a point
 const SKIRT = [[1.012, -0.18, 0], [1.02, -0.55, 0.2], [1.012, -1.1, 0.6], [0.985, -2.4, 1], [0.95, -4, 1], [0.9, -6.5, 1], [0.8, -9.5, 1],
@@ -83,10 +82,8 @@ function drift(x, z, rho) {
   const inWalk = x > -16 && x < 16 && z > -38 && z < 13;
   const rh = Math.hypot(x - HALL.x, z - HALL.y);
   let y = (dn(x * 0.35, z * 0.35, 4096) - 0.5) * 0.04;
-  const bank = Math.max(0, 1 - Math.abs(rh - (TIER_R + 0.15)) / 1.2);
-  y += bank * bank * 0.55;
-  // the lowest step of the south stair (its 0.3 m tread went with the cut) is snowed over into a ramp
-  if (x > -3.6 && x < 0.6 && z < -11.0 && z > -13.2) y = Math.max(y, Math.min(0.5, (-11.0 - z) * 0.45));
+  const bank = Math.max(0, 1 - Math.abs(rh - TIER_R) / 1.1);
+  y += bank * bank * 0.3;
   if (!inWalk) {
     const away = Math.min(1, Math.max(Math.abs(x) - 16, z - 13, -38 - z, 0) / 4);
     y += away * (dn(x * 0.12, z * 0.12, 4096) * 0.55 + 0.1);
@@ -118,7 +115,7 @@ function islandGeometry() {
     const a = i * nR + j, b = (i + 1) * nR + j, c = a + 1, d = b + 1;
     // nothing under the altar (its tiers stand over a hole, out of sight)
     const mx = (pos[a * 3] + pos[d * 3]) / 2, mz = (pos[a * 3 + 2] + pos[d * 3 + 2]) / 2;
-    if (rings[j][1] === null && Math.hypot(mx - HALL.x, mz - HALL.y) < TIER_R - 2.5) continue;
+    if (rings[j][1] === null && Math.hypot(mx - HALL.x, mz - HALL.y) < TIER_R - 3) continue;
     idx.push(a, b, c, b, d, c);
   }
   const g = new THREE.BufferGeometry();
@@ -130,12 +127,18 @@ function islandGeometry() {
   return g;
 }
 
-export function createSnowGround({ scene, arena, quality = 'high' }) {
+// the snow material, shared with the altar's tier tops (altar.js): any mesh with world-xz/4 uvs (aRock optional)
+let snowMat = null;
+export function snowMaterial() {
+  if (snowMat) return snowMat;
   const tex = snowTextures(512);
-  const mat = new THREE.MeshStandardMaterial({
+  // Lambert, not Standard: snow is a diffuse surface anyway, and it covers half the screen under seven lights, where
+  // the physical model cost ~1 ms a frame more (?std for the Standard one)
+  const STD = new URLSearchParams(location.search).has('std');
+  const mat = snowMat = new (STD ? THREE.MeshStandardMaterial : THREE.MeshLambertMaterial)({
     // a touch under white and cool: at dusk the scan around it is lit warm, and the bloom would burn pure white out
     color: new THREE.Color(0.8, 0.76, 0.8), map: tex.map, normalMap: tex.normalMap, normalScale: new THREE.Vector2(1.5, 1.5),
-    roughnessMap: tex.roughnessMap, roughness: 1, metalness: 0, envMapIntensity: 0.4,
+    ...(STD ? { roughnessMap: tex.roughnessMap, roughness: 1, metalness: 0, envMapIntensity: 0.4 } : {}),
   });
   const uniforms = { uGlint: { value: 1 } };
   mat.onBeforeCompile = sh => {
@@ -179,10 +182,16 @@ export function createSnowGround({ scene, arena, quality = 'high' }) {
         }`);
   };
   mat.customProgramCacheKey = () => 'qin-snow-ground';
+  mat.userData.uniforms = uniforms;
+  return mat;
+}
+
+export function createSnowGround({ scene, arena }) {
+  const mat = snowMaterial(), uniforms = mat.userData.uniforms;
   const mesh = new THREE.Mesh(islandGeometry(), mat);
   mesh.name = 'snow-ground'; mesh.receiveShadow = true; mesh.renderOrder = -1;
   scene.add(mesh);
   // the snowfield takes the fighters' shadows itself: the arena's invisible shadow catcher would double them
   arena.group.traverse(o => { if (o.isMesh && o.material?.isShadowMaterial) o.visible = false; });
-  return { mesh, uniforms, dispose() { mesh.geometry.dispose(); mat.dispose(); Object.values(tex).forEach(t => t.dispose()); scene.remove(mesh); } };
+  return { mesh, uniforms, dispose() { mesh.geometry.dispose(); mat.dispose(); scene.remove(mesh); } };
 }

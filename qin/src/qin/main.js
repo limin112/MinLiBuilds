@@ -28,6 +28,7 @@ import { TouchControls, isTouchDevice } from './touch.js';
 import { QinSound } from './sound.js';
 import { buildHall, HALL_FLOOR } from './hall.js';
 import { createSnowGround } from './snowground.js';
+import { buildAltar } from './altar.js';
 import { clampToArena } from '../combat.js';
 
 const Q = new URLSearchParams(location.search);
@@ -124,13 +125,14 @@ addEventListener('resize', () => {
   renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
 });
 // resolution follows the frame time, aiming at the display's own refresh rate (60 / 120 / 144 Hz, measured on the splash)
+// or the frame cap, whichever is lower
 const perf = { t: 0, n: 0, sum: 0, good: 0, hzSamples: [] , hz: 60 };
 function adaptResolution(rawDt) {
   if (G.state === 'splash') { if (rawDt > 0 && rawDt < 0.1) perf.hzSamples.push(rawDt); if (perf.hzSamples.length === 90) { const m = perf.hzSamples.sort((a, b) => a - b)[45]; perf.hz = Math.min(144, Math.max(60, Math.round(1 / m / 10) * 10)); } return; }
   if (Q.get('pr') || rawDt > 0.25) return;
   perf.t += rawDt; perf.n++; perf.sum += rawDt;
   if (perf.t < 1.0) return;
-  const avg = perf.sum / perf.n, target = 1 / (+Q.get('hz') || perf.hz); perf.t = perf.n = perf.sum = 0;
+  const avg = perf.sum / perf.n, target = 1 / Math.min(+Q.get('hz') || perf.hz, FPS_CAP); perf.t = perf.n = perf.sum = 0;
   let pr = pixelRatio;
   if (avg > target * 1.12) { pr = Math.max(TOUCH ? 0.6 : 0.85, pr - (avg > target * 1.6 ? 0.2 : 0.1)); perf.good = 0; }
   else if (avg < target * 0.97 && ++perf.good >= 3) { pr = Math.min(PR_MAX, pr + 0.08); perf.good = 0; }
@@ -143,8 +145,11 @@ function adaptResolution(rawDt) {
 
 // ------------------------------------------------------------------ load
 const setLoad = s => { $('#load').textContent = s; };
+// the scan keeps only the Hall of Prayer (tools/splat/hall_cut.py: un-thinned, floaters cleaned); the altar, its stairs
+// and balustrades (altar.js) and the yard (snowground.js) are meshes. ?scan brings the whole scan back to compare.
+const HALL_SPLATS = { full: 'tiantan_hall_high.spz', ultra: 'tiantan_hall_high.spz', high: 'tiantan_hall_high.spz', medium: 'tiantan_hall_high.spz', low: 'tiantan_hall_low.spz' };
 const arenaMod = await import('../arena_tiantan.js');
-const arena = await arenaMod.createArena({ scene, renderer, textures: {}, quality: QUALITY, phases: NIGHT_PHASES, splatSet: Q.has('scanground') ? '' : 'snow', onProgress: k => setLoad(`载入天坛… ${Math.round(k * 100)}%`) });
+const arena = await arenaMod.createArena({ scene, renderer, textures: {}, quality: QUALITY, phases: NIGHT_PHASES, splatFiles: Q.has('scan') ? undefined : HALL_SPLATS, onProgress: k => setLoad(`载入天坛… ${Math.round(k * 100)}%`) });
 Object.assign(arena.bounds, { minX: -15, maxX: 15, minZ: -10, maxZ: 12 });
 setLoad('载入角色…');
 const M = n => `assets/models/qin/${n}.glb`;
@@ -187,8 +192,9 @@ if (TOUCH) camRig.dist = 6.2;
 const fx = new FX(scene, { arena });
 setLoad('载入云海与祖龙…');
 const atmos = await createAtmos({ scene, arena, renderer, camera, quality: QUALITY });
-// the yard is a snowfield mesh, not the scan's own (blurred) ground; ?scanground shows the scan's
-const ground = Q.has('scanground') ? null : createSnowGround({ scene, arena, quality: QUALITY });
+// the yard is a snowfield mesh and the altar is built (both replace the blurred scan); ?scan shows the scan's
+const ground = Q.has('scan') ? null : createSnowGround({ scene, arena });
+const altar = Q.has('scan') ? null : buildAltar(scene);
 // the dragon's shadow: the sun is far too low to put it anywhere near the yard, so a light from straight overhead that
 // gives no light at all casts it — only the shadow-catching floor shows it (as in a storm, the shape passing over you)
 const dragonShade = new THREE.DirectionalLight(0xffffff, 0);
@@ -293,11 +299,13 @@ const BOSS_LAND = new THREE.Vector3(0, 0, -5.5);
 // the altar (祈谷坛): three round tiers about the hall centre (0, -60) at 2 / 4 / 6 m, and the south stair between
 // x -3.4 and 0.4 (measured off the splat: scratchpad tools/tt_xscan.py). Everything walkable; a tier edge is a wall.
 const WALK = { minX: -15, maxX: 15, minZ: -37, maxZ: 12 }, WALK0 = { ...WALK };
+// the built stair (altar.js): two flights and the carved ramp between them, x ±3.4 (the scan's own: x -3.4 .. 0.4)
+const STAIR_X = Q.has('scan') ? -1.5 : 0, STAIR_W = Q.has('scan') ? 1.9 : 3.4;
 const STAIR = [[-11.5, 0], [-12, 0.3], [-13, 0.9], [-14, 1.4], [-15, 1.9], [-15.5, 2.05], [-17.2, 2.05], [-18, 2.5], [-19, 3.1], [-20, 3.6], [-21, 4.0],
   [-22.2, 4.05], [-23, 4.3], [-24, 4.7], [-25, 5.2], [-26, 5.6], [-26.8, 5.95]];
 function groundAt(x, z) {
   if (z > -11.5) return 0;
-  if (x > -3.4 && x < 0.4 && z > -27.8) {
+  if (Math.abs(x - STAIR_X) < STAIR_W && z > -27.8) {
     for (let i = 1; i < STAIR.length; i++) if (z >= STAIR[i][0]) { const [z0, h0] = STAIR[i - 1], [z1, h1] = STAIR[i]; return h0 + (h1 - h0) * (z - z0) / (z1 - z0); }
     return 5.95;                                  // the top step runs on through the balustrade gap
   }
@@ -1459,8 +1467,14 @@ window.__qin = { vidStrike, dragonFoe, get cine() { return cine; }, perf, scene,
 const KN = $('#kills .n'), KC = $('#kills .c');
 const hudText = (el, t) => { if (el.textContent !== t) el.textContent = t; };
 const _sun = new THREE.Vector3(), _lp = new THREE.Vector3(), _lt = new THREE.Vector3();
-function frame() {
+// frames are capped at 60 (?fps=120 lifts it): on a 120 Hz laptop screen the game would otherwise render twice as
+// many frames as anyone sees the difference of, and run the fans flat out
+const FPS_CAP = +Q.get('fps') || 60;
+let lastFrameAt = 0;
+function frame(now) {
   requestAnimationFrame(frame);
+  if (!window.__rec && now - lastFrameAt < 1000 / FPS_CAP - 3) return;     // (the offline recorder steps time itself)
+  lastFrameAt = now;
   const rawDt = clock.getDelta();
   adaptResolution(rawDt);
   const rdt = Math.min(rawDt, 1 / 20);
@@ -1757,5 +1771,5 @@ function frame() {
   composer.render();
   PROF.logic += tB - tA; PROF.render += performance.now() - tB; PROF.n++;
 }
-frame();
+frame(performance.now());
 window.__ready = true;
