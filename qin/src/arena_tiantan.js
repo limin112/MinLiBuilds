@@ -50,12 +50,13 @@ function warmEnv(renderer) {
   return rt.texture;
 }
 
-export async function createArena({ scene, renderer, quality = 'high', onProgress, phases = PHASES }) {
+export async function createArena({ scene, renderer, quality = 'high', onProgress, phases = PHASES, splatSet = '' }) {
   const group = new THREE.Group();
   group.name = 'arena-tiantan';
   scene.add(group);
 
-  SPLAT_URL ||= 'assets/splat/' + (SPLAT_FILES[quality] || SPLAT_FILES.high);
+  // splatSet 'snow': the same files with the yard's ground cut out (刺秦 lays a snowfield mesh there instead)
+  SPLAT_URL ||= 'assets/splat/' + (SPLAT_FILES[quality] || SPLAT_FILES.high).replace('tiantan_', splatSet ? `tiantan_${splatSet}_` : 'tiantan_');
   const budget = { full: 1.4e6, ultra: 7e5, high: 4e5, medium: 4e5, low: 2.2e5 }[quality] || 4e5;
   const spark = new SparkRenderer({
     renderer,

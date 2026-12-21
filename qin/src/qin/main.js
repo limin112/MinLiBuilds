@@ -27,6 +27,7 @@ import { Skills } from './skills.js';
 import { TouchControls, isTouchDevice } from './touch.js';
 import { QinSound } from './sound.js';
 import { buildHall, HALL_FLOOR } from './hall.js';
+import { createSnowGround } from './snowground.js';
 import { clampToArena } from '../combat.js';
 
 const Q = new URLSearchParams(location.search);
@@ -143,7 +144,7 @@ function adaptResolution(rawDt) {
 // ------------------------------------------------------------------ load
 const setLoad = s => { $('#load').textContent = s; };
 const arenaMod = await import('../arena_tiantan.js');
-const arena = await arenaMod.createArena({ scene, renderer, textures: {}, quality: QUALITY, phases: NIGHT_PHASES, onProgress: k => setLoad(`载入天坛… ${Math.round(k * 100)}%`) });
+const arena = await arenaMod.createArena({ scene, renderer, textures: {}, quality: QUALITY, phases: NIGHT_PHASES, splatSet: Q.has('scanground') ? '' : 'snow', onProgress: k => setLoad(`载入天坛… ${Math.round(k * 100)}%`) });
 Object.assign(arena.bounds, { minX: -15, maxX: 15, minZ: -10, maxZ: 12 });
 setLoad('载入角色…');
 const M = n => `assets/models/qin/${n}.glb`;
@@ -186,6 +187,8 @@ if (TOUCH) camRig.dist = 6.2;
 const fx = new FX(scene, { arena });
 setLoad('载入云海与祖龙…');
 const atmos = await createAtmos({ scene, arena, renderer, camera, quality: QUALITY });
+// the yard is a snowfield mesh, not the scan's own (blurred) ground; ?scanground shows the scan's
+const ground = Q.has('scanground') ? null : createSnowGround({ scene, arena, quality: QUALITY });
 // the dragon's shadow: the sun is far too low to put it anywhere near the yard, so a light from straight overhead that
 // gives no light at all casts it — only the shadow-catching floor shows it (as in a storm, the shape passing over you)
 const dragonShade = new THREE.DirectionalLight(0xffffff, 0);
