@@ -529,7 +529,7 @@ function resetWorld() {
   boss.reset(); boss.place(BOSS_WATCH.x, TERRACE_Y, BOSS_WATCH.z, 0, 'idle'); boss.noCast = true;
   atmos.moveShaft(new THREE.Vector3(BOSS_WATCH.x, TERRACE_Y, BOSS_WATCH.z));
   G.kills = 0; G.wave = 1; G.beats = {}; G.dragonT = 14; G.dragonDown = 0; G.breath = null; G.breathLinger = 0; G.seen = {};
-  Object.assign(dragonFoe, { hp: dragonFoe.maxHp, dead: false, targetable: false }); dragon.hover = null; dragon.setPose(null); dragon.breathing = false; G.dragonDie = undefined; ui.showBoss(false); atmos.setLook('dusk'); atmos.shaftTo(0.4);
+  Object.assign(dragonFoe, { hp: dragonFoe.maxHp, dead: false, targetable: false }); dragon.hover = null; dragon.setPose(null); dragon.breathing = false; G.dragonDie = undefined; ui.showBoss(false); atmos.setLook('dusk'); atmos.shaftTo(0.4); ground?.setWater(false, null, true);
   for (const it of skills.items) it.burning = false;
   dragon.show(true); dragon.orbit({ c: new THREE.Vector3(0, 36, -58), r: 64, y: 38, speed: 16, dir: -1 });
 }
@@ -714,6 +714,7 @@ function summonDragon() {
   say('秦王：「祖龙何在——！」', 'vo_qin_zulong', 2.8);
   audio.setMusic('niumo_phase2', { fade: 0.3 });
   atmos.setLook('storm');
+  ground?.setWater(true, new THREE.Vector3(0, 0, -12));      // the yard floods from the foot of the stair: the dragon's water
   dragon.show(true);
   dragon.resetTrail(new THREE.Vector3(-24, -34, -74), new THREE.Vector3(0, 1, 0));
   dragon.fly([new THREE.Vector3(-24, -6, -74), new THREE.Vector3(-20, 22, -64), new THREE.Vector3(-8, 32, -48), new THREE.Vector3(8, 28, -30), new THREE.Vector3(28, 24, -14)], 24,
@@ -1292,6 +1293,7 @@ function drain() {
       fx.shockwave(e.at, 8, 0.8, new THREE.Color(1.8, 1.0, 0.4)); snowBurst(e.at, 4, 240); embers(e.at, 160, GOLD); skills.lavaBurst(e.at, 3.2);
       audio.play('bull_slam', { volume: 1 }); audio.play('boss_slam', { volume: 1 }); camRig.trauma = 1; camRig.fovPunch = 8; G.flash = 0.35; G.aberr = 1.6; G.radial = 1.2;
       if (player.pos.distanceTo(e.at) < 4.5 && player.iframes <= 0) player.takeHit({ dmg: 10, dir: player.pos.clone().sub(e.at).setY(0).normalize(), heavy: true, unblockable: true });
+      ground?.setWater(false, e.at);                         // where the emperor lands, the snow comes back
       beginDuel(0.5);
     } else if (e.type === 'summon' && false) {
       // 祖龙何在！ — the sky turns, the dragon comes up out of the cloud sea behind the hall
@@ -1753,7 +1755,7 @@ function frame(now) {
   if (dragon.glow) { const dc = camera.position.distanceTo(dragon.glow.position); if (dc < 20) dragon.glow.scale.multiplyScalar(Math.max(0.12, dc / 20)); }
   arena.update(rdt, G.time, camera);
   camFill.position.copy(camera.position).add(_v.set(0, 0.6, 0));
-  atmos.update(rdt, fx);
+  atmos.update(rdt, fx); ground?.update(rdt);
   audio.setListener({ position: camera.position, forward: camera.getWorldDirection(_v) }); sound.setListener(camera.position);
   audio.update(rdt);
   // god rays from wherever the sun is on screen

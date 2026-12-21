@@ -4,6 +4,7 @@
 // big enough for the whole altar (altar.js). Everything is made here: the height field, its normal map, the colour,
 // the glints; no files to load.
 import * as THREE from 'three';
+import { Reflector } from 'three/addons/objects/Reflector.js';
 
 const HALL = new THREE.Vector2(0, -60);       // the altar's centre (main.js groundAt)
 const TIER_R = 44.32;                          // the lowest tier's wall, out to its lip (altar.js)
@@ -140,7 +141,10 @@ export function snowMaterial() {
     color: new THREE.Color(0.8, 0.76, 0.8), map: tex.map, normalMap: tex.normalMap, normalScale: new THREE.Vector2(1.5, 1.5),
     ...(STD ? { roughnessMap: tex.roughnessMap, roughness: 1, metalness: 0, envMapIntensity: 0.4 } : {}),
   });
-  const uniforms = { uGlint: { value: 1 } };
+  // the flood (祖龙's fight): water spreads out from uWO over the flat snow (uFrom -> uTo as uSpread runs 0 -> 1), with
+  // a mirror image of the scene (tReflect, through uTexMat) broken up by swell and rain rings
+  const uniforms = { uGlint: { value: 1 }, uTime: { value: 0 }, uFrom: { value: 0 }, uTo: { value: 0 }, uSpread: { value: 1 },
+    uWO: { value: new THREE.Vector2(0, -12) }, tReflect: { value: null }, uTexMat: { value: new THREE.Matrix4() } };
   mat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, uniforms);
     sh.vertexShader = sh.vertexShader
@@ -148,7 +152,8 @@ export function snowMaterial() {
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRock = aRock; vWP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
-        uniform float uGlint; varying float vRock; varying vec3 vWP;
+        uniform float uGlint, uTime, uFrom, uTo, uSpread; uniform vec2 uWO; uniform sampler2D tReflect; uniform mat4 uTexMat;
+        varying float vRock; varying vec3 vWP;
         float gh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }`)
       // large, untiled variation (sampled at a slow world scale) so the 4 m tile does not repeat; the rock underneath
       // the 4 m tile, and again turned and at 0.43x scale: averaged, the repeat does not read from up high
@@ -179,6 +184,29 @@ export function snowMaterial() {
           float d = length(cameraPosition - vWP);
           g *= (1.0 - smoothstep(6.0, 22.0, d)) * (1.0 - vRock) * uGlint;
           gl_FragColor.rgb += g * vec3(1.6, 1.5, 1.4);
+        }
+        if (uFrom + uTo > 0.0) {
+          // where the water is: a ragged front running out from uWO; only on the flat (the drifts stay snow banks)
+          float front = uSpread * 115.0 - length(vWP.xz - uWO) + (texture2D(map, vWP.xz * 0.021).g - 0.5) * 14.0;
+          float sp = smoothstep(-2.5, 2.5, front);
+          float flat_ = (1.0 - smoothstep(0.07, 0.2, vWP.y)) * step(-0.1, vWP.y) * (1.0 - vRock);
+          float wm = mix(uFrom, uTo, sp) * flat_;
+          if (wm > 0.001) {
+            vec2 p = vWP.xz, d = vec2(0.0);
+            d += vec2(sin(p.x * 1.3 + p.y * 0.7 + uTime * 1.6), cos(p.y * 1.1 - p.x * 0.5 + uTime * 1.3)) * 0.35;
+            d += vec2(sin(p.y * 4.1 - uTime * 2.7), cos(p.x * 3.7 + uTime * 2.3)) * 0.15;
+            vec2 q = p * 0.9, ci = floor(q), cf = fract(q) - 0.5;              // rain rings
+            vec2 o = (vec2(gh(ci + 5.1), gh(ci + 9.7)) - 0.5) * 0.5;
+            float ph = fract(uTime * 0.9 + gh(ci)), rr = length(cf - o);
+            d += normalize(cf - o + 1e-4) * sin((rr - ph * 0.5) * 45.0) * smoothstep(0.06, 0.0, abs(rr - ph * 0.5)) * (1.0 - ph) * 1.4;
+            vec4 rc = uTexMat * vec4(vWP, 1.0);
+            vec3 refl = texture2D(tReflect, rc.xy / rc.w + d * 0.018).rgb;
+            vec3 V = normalize(cameraPosition - vWP);
+            float fres = 0.4 + 0.6 * pow(1.0 - max(V.y, 0.0), 3.0);
+            vec3 water = mix(vec3(0.015, 0.025, 0.045), refl * 0.95, fres);
+            water += vec3(0.5, 0.55, 0.6) * sp * (1.0 - sp) * 2.5 * step(0.001, abs(uTo - uFrom));   // foam on the moving front
+            gl_FragColor.rgb = mix(gl_FragColor.rgb, water, wm);
+          }
         }`);
   };
   mat.customProgramCacheKey = () => 'qin-snow-ground';
@@ -193,5 +221,42 @@ export function createSnowGround({ scene, arena }) {
   scene.add(mesh);
   // the snowfield takes the fighters' shadows itself: the arena's invisible shadow catcher would double them
   arena.group.traverse(o => { if (o.isMesh && o.material?.isShadowMaterial) o.visible = false; });
-  return { mesh, uniforms, dispose() { mesh.geometry.dispose(); mat.dispose(); scene.remove(mesh); } };
+
+  // the mirror: the scene rendered upside down from under the water at half resolution, only while there is water.
+  // The splats stay out of it (a second sort per frame for a hall that is mostly hidden behind the altar anyway).
+  const refl = new Reflector(new THREE.PlaneGeometry(260, 260), { textureWidth: Math.round(innerWidth * 0.5), textureHeight: Math.round(innerHeight * 0.5), clipBias: 0.003, multisample: 0 });
+  refl.rotation.x = -Math.PI / 2; refl.position.set(0, 0, -45); refl.renderOrder = -10000;
+  refl.material.colorWrite = false; refl.material.depthWrite = false; refl.material.depthTest = false;
+  refl.updateMatrixWorld();
+  const invRefl = refl.matrixWorld.clone().invert(), mirror = refl.onBeforeRender;
+  refl.onBeforeRender = function (r, sc, cam, ...rest) {
+    const splat = arena.splat.visible;
+    mesh.visible = false; arena.splat.visible = false;
+    mirror.call(this, r, sc, cam, ...rest);
+    mesh.visible = true; arena.splat.visible = splat;
+    uniforms.uTexMat.value.copy(refl.material.uniforms.textureMatrix.value).multiply(invRefl);
+  };
+  uniforms.tReflect.value = refl.getRenderTarget().texture;
+  refl.visible = false;
+  scene.add(refl);
+  let water = false;
+  return {
+    mesh, uniforms, refl,
+    get water() { return water; },
+    /** flood the yard (on) or let the snow come back (off), spreading out from origin (x, z) */
+    setWater(on, origin = null, instant = false) {
+      if (on === water && !instant) return;
+      water = on;
+      uniforms.uFrom.value = instant ? +on : uniforms.uTo.value; uniforms.uTo.value = +on;
+      uniforms.uSpread.value = instant ? 1 : 0;
+      if (origin) uniforms.uWO.value.set(origin.x, origin.z ?? origin.y);
+    },
+    update(dt) {
+      uniforms.uTime.value += dt;
+      uniforms.uSpread.value = Math.min(1, uniforms.uSpread.value + dt / 3.2);
+      if (uniforms.uSpread.value >= 1) uniforms.uFrom.value = uniforms.uTo.value;
+      refl.visible = uniforms.uFrom.value + uniforms.uTo.value > 0;
+    },
+    dispose() { mesh.geometry.dispose(); mat.dispose(); refl.dispose(); scene.remove(mesh, refl); },
+  };
 }
