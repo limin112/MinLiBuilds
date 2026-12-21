@@ -50,7 +50,7 @@ export const HERO_MOVES = {
   slam: { clip: 'slam', dmg: 4, reach: 6.5, arc: 180, kb: 9, launch: 9, speed: 1.0, heavy: true, wave: 7, rage: true },
   ice: { clip: 'upward', dmg: 0, reach: 0, arc: 0, kb: 0, speed: 1.35, heavy: true, skill: 'ice' },
 };
-export const SKILL_CD = { skill1: 6, skill2: 8, skill3: 14 };
+export const SKILL_CD = { skill1: 6, skill2: 4, skill3: 14 };     // 图穷匕见 halved (8 -> 4): on phones it is the dodge too
 // Jing Ke's attacks, rolls, skills and hit reactions play at this rate (walking and running at 1). The game was tuned
 // with them at 2x (a double update, now removed), so 2 keeps that feel; lower it for weightier swings.
 export const HERO_ACTION_RATE = 2;

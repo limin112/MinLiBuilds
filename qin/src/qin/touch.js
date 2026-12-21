@@ -1,9 +1,14 @@
 // Phone controls: a floating stick on the left (push to the rim to sprint), drag the right side to turn the camera,
-// and, as in a MOBA, one big attack button in the bottom-right corner with everything else on two arcs round it:
-// 重 heavy, 寒 / 匕 skills and 闪 roll close in, 影 and the 风 ultimate further out. Skills not learned yet are hidden.
+// and, as in a MOBA, one big attack button in the bottom-right corner with the three skills on an arc round it:
+// 寒 to its left, 匕 (the dash, which is also the dodge: it has i-frames) up-left, the 风 ultimate above. No heavy and no
+// roll on a phone. Skills not learned yet are hidden.
 // Buttons show their cooldowns (setCooldown). Turned on by a coarse pointer, or ?touch.
+// Phones and tablets: a coarse pointer (finger), or touch points on a mobile browser; ?touch forces it, ?mouse turns it off
 export function isTouchDevice() {
-  return new URLSearchParams(location.search).has('touch') || matchMedia('(pointer: coarse)').matches;
+  const q = new URLSearchParams(location.search);
+  if (q.has('mouse')) return false;
+  return q.has('touch') || matchMedia('(pointer: coarse)').matches
+    || (navigator.maxTouchPoints > 0 && /Android|iPhone|iPad|iPod|Mobile|HarmonyOS/i.test(navigator.userAgent));
 }
 
 const CSS = `
@@ -24,7 +29,7 @@ const CSS = `
 #touch .btn.ready { border-color: #ffd27a; box-shadow: 0 0 18px rgba(255,190,90,.65); }
 #touch .btn.hint { border-color: #fff; box-shadow: 0 0 26px rgba(255,230,160,.95); animation: thint .8s infinite; }
 @keyframes thint { 50% { transform: scale(1.12); } }
-#touch .b-s1, #touch .b-s2, #touch .b-s3, #touch .b-ult { background-size: cover !important; background-position: center !important; color: transparent !important; }
+#touch .b-s1, #touch .b-s2, #touch .b-ult { background-size: cover !important; background-position: center !important; color: transparent !important; }
 #touch .b-s1 { background-image: url(assets/ui/skill_ice.jpg) !important; } #touch .b-s2 { background-image: url(assets/ui/skill_dash.jpg) !important; }
 #touch .b-s3 { background-image: url(assets/ui/skill_shadow.jpg) !important; } #touch .b-ult { background-image: url(assets/ui/skill_wind.jpg) !important; }
 #touch .btn.off { display: none; }
@@ -46,8 +51,8 @@ export class TouchControls {
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     const el = this.el = document.createElement('div'); el.id = 'touch';
     el.innerHTML = `<div class="zone zl"></div><div class="zone zr"></div><div class="stick"><div class="knob"></div></div>
-      <div class="btn b-light" data-a="light">斩</div><div class="btn b-heavy" data-a="heavy">重</div><div class="btn b-roll" data-a="roll">闪</div>
-      <div class="btn b-s1" data-a="skill1">寒<div class="cd"></div></div><div class="btn b-s2" data-a="skill2">匕<div class="cd"></div></div><div class="btn b-s3" data-a="skill3">影<div class="cd"></div></div>
+      <div class="btn b-light" data-a="light">斩</div>
+      <div class="btn b-s1" data-a="skill1">寒<div class="cd"></div></div><div class="btn b-s2" data-a="skill2">匕<div class="cd"></div></div>
       <div class="btn b-ult" data-a="ult">风<div class="cd"></div></div><div class="btn b-pause" data-a="skip">⏭</div>`;
     document.body.appendChild(el);
     this.stick = el.querySelector('.stick'); this.knob = el.querySelector('.knob');
@@ -76,7 +81,7 @@ export class TouchControls {
       const up = () => { b.classList.remove('down'); input.release(a); };
       b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up);
     }
-    this.cds = { skill1: el.querySelector('.b-s1'), skill2: el.querySelector('.b-s2'), skill3: el.querySelector('.b-s3'), ult: el.querySelector('.b-ult') };
+    this.cds = { skill1: el.querySelector('.b-s1'), skill2: el.querySelector('.b-s2'), ult: el.querySelector('.b-ult') };
     this.layout(); addEventListener('resize', () => this.layout());
   }
   moveStick(e) {
@@ -91,7 +96,7 @@ export class TouchControls {
   /** place the buttons: [size, angle (deg, 0 = left of nothing: measured from +x, up is 90), distance] round the attack
    *  button's centre, all scaled with the screen's short side */
   layout() {
-    const L = { light: [86, 0, 0], heavy: [60, 184, 104], skill1: [56, 146, 108], skill2: [56, 110, 110], roll: [58, 72, 104], skill3: [52, 164, 196], ult: [64, 132, 198] };
+    const L = { light: [92, 0, 0], skill1: [62, 186, 118], skill2: [62, 140, 122], ult: [70, 94, 122] };
     const s = Math.max(0.8, Math.min(1.25, Math.min(innerWidth, innerHeight) / 400)), c = (28 + 43) * s;
     for (const b of this.el.querySelectorAll('.btn')) {
       const d = L[b.dataset.a]; if (!d) continue;

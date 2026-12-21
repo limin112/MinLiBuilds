@@ -182,7 +182,7 @@ const blade = (n, length, gripFrac) => loadBlade(M(n), { length, gripFrac });
 
 const input = new Input(canvas);
 // keyboard: LMB / J light · RMB / K heavy · Space roll · Shift sprint · Q 易水寒 · E 图穷匕见 · R 风萧萧 · Tab lock
-input.keymap = { ArrowLeft: 'camL', ArrowRight: 'camR', Space: 'roll', KeyL: 'roll', KeyJ: 'light', KeyK: 'heavy', KeyF: 'heavy', KeyQ: 'skill1', Digit1: 'skill1', KeyE: 'skill2', Digit2: 'skill2', KeyV: 'skill3', Digit4: 'skill3', KeyC: 'skill3',
+input.keymap = { ArrowLeft: 'camL', ArrowRight: 'camR', Space: 'roll', KeyL: 'roll', KeyJ: 'light', KeyK: 'heavy', KeyF: 'heavy', KeyQ: 'skill1', Digit1: 'skill1', KeyE: 'skill2', Digit2: 'skill2', 
   KeyR: 'ult', Digit3: 'ult', Tab: 'lock', Escape: 'pause', Enter: 'skip' };
 input.rmbAction = 'heavy';
 const touch = TOUCH ? new TouchControls(input) : null;
@@ -360,7 +360,7 @@ const dragonFoe = {
 // announced (and unlocked) when the story gives it.
 const TUT = {
   // the first thing on screen when the fight starts: the two attack keys
-  basics: { k: 'J　K', t: '攻 击 · 重 击', touch: '斩　重', need: 99 },
+  basics: { k: 'J　K', t: '攻 击 · 重 击', touch: '斩', tt: '攻 击', need: 99 },
   move: { k: 'W A S D', t: '移 动', touch: '左 侧 拖 动', need: 0.9 },
   light: { k: 'J', t: '斩', touch: '「斩」', need: 3, sub: '攻 击 · 连 按 可 连 斩（鼠 标 左 键 亦 可）' },
   heavy: { k: 'K', t: '重 击', touch: '「重」', need: 1, sub: '蓄 力 一 击 · 破 防（鼠 标 右 键 亦 可）' },
@@ -370,7 +370,7 @@ const TUT = {
   skill3: { k: 'V', t: '影 遁', touch: '「影」', need: 1, sub: '新 招 · 留 下 残 影 · 隐 身 游 走 · 出 手 暴 击' },
   ult: { k: 'R', t: '风 萧 萧', touch: '「风」', need: 1, sub: '怒 气 已 满 · 大 招' },
 };
-const TUT_ACT = { basics: ['light', 'heavy'], move: null, light: 'light', heavy: 'heavy', roll: 'roll', skill1: 'skill1', skill2: 'skill2', skill3: 'skill3', ult: 'ult' };
+const TUT_ACT = { basics: TOUCH ? ['light'] : ['light', 'heavy'], move: null, light: 'light', heavy: 'heavy', roll: 'roll', skill1: 'skill1', skill2: 'skill2', skill3: 'skill3', ult: 'ult' };
 const didAct = {};                       // how often each move has been used
 const HINT = { cur: null, t: 0, last: -9, shown: {} };
 function unlockSkill(k) {
@@ -383,11 +383,12 @@ function unlockSkill(k) {
 function teach(keys) { for (const k of keys) unlockSkill(k); if (keys.length) hint(keys[keys.length - 1], true); }
 function hint(k, force = false) {
   const T = TUT[k]; if (!T || cine) return;
+  if (TOUCH && (k === 'heavy' || k === 'roll' || k === 'move' || k === 'skill3')) return;      // phones have no such button
   if (!force && ((didAct[k] || 0) >= T.need || HINT.cur || G.time - HINT.last < 2.2 || (HINT.shown[k] || 0) >= 1)) return;
   HINT.cur = k; HINT.t = force ? 5 : 3.2; HINT.shown[k] = (HINT.shown[k] || 0) + 1;
   const el = $('#tut');
   const sub = TOUCH ? (T.tsub ?? T.sub) : T.sub;
-  el.classList.remove('ok'); el.innerHTML = `<div class="k">${TOUCH ? T.touch : T.k}</div><div><div class="t">${T.t}</div>${sub ? `<div class="s">${sub}</div>` : ''}</div>`;
+  el.classList.remove('ok'); el.innerHTML = `<div class="k">${TOUCH ? T.touch : T.k}</div><div><div class="t">${TOUCH ? (T.tt ?? T.t) : T.t}</div>${sub ? `<div class="s">${sub}</div>` : ''}</div>`;
   el.classList.add('on');
   document.querySelectorAll('#touch .btn.hint').forEach(b => b.classList.remove('hint'));
   if (TOUCH && TUT_ACT[k]) for (const a of [TUT_ACT[k]].flat()) document.querySelector(`#touch .btn[data-a="${a}"]`)?.classList.add('hint');
@@ -399,7 +400,7 @@ function hideHint() {
 function tutEvent(kind, amt = 1) {
   didAct[kind] = (didAct[kind] || 0) + amt;
   // the opening J / K card is done once both have been used
-  if (HINT.cur === 'basics' && (didAct.light || 0) >= 1 && (didAct.heavy || 0) >= 1) {
+  if (HINT.cur === 'basics' && (didAct.light || 0) >= 1 && (TOUCH || (didAct.heavy || 0) >= 1)) {
     const el = $('#tut'); el.classList.add('ok'); el.innerHTML = `<div class="k">✓</div><div><div class="t">${TUT.basics.t}</div></div>`; HINT.t = Math.min(HINT.t, 0.8); return;
   }
   if (HINT.cur !== kind || didAct[kind] < TUT[kind].need) return;
@@ -503,11 +504,11 @@ html.touch #st, html.touch #kills, html.touch #keys { display: none !important; 
 `;
 document.head.appendChild(hudCss);
 document.body.insertAdjacentHTML('beforeend', `<div id="obj"></div>
-<div id="skillbar"><div class="sk s1">寒<div class="cd"></div><div class="n"></div><span class="nm">易水寒</span><span class="k">Q</span></div><div class="sk s2">匕<div class="cd"></div><div class="n"></div><span class="nm">图穷匕见</span><span class="k">E</span></div><div class="sk s3">影<div class="cd"></div><div class="n"></div><span class="nm">影遁</span><span class="k">V</span></div><div class="sk ult">风<div class="cd"></div><div class="n"></div><span class="nm">风萧萧</span><span class="k">R</span></div></div>
+<div id="skillbar"><div class="sk s1">寒<div class="cd"></div><div class="n"></div><span class="nm">易水寒</span><span class="k">Q</span></div><div class="sk s2">匕<div class="cd"></div><div class="n"></div><span class="nm">图穷匕见</span><span class="k">E</span></div><div class="sk ult">风<div class="cd"></div><div class="n"></div><span class="nm">风萧萧</span><span class="k">R</span></div></div>
 <div id="dbar"><div class="name">祖 龙</div><div class="track"><div class="fill"></div></div></div><div id="dmgs"></div><div id="toast"></div><div id="tut"></div><div id="bigtitle"><div class="t">刺秦</div><div class="s">平 行 宇 宙 · 秦 未 亡</div></div>
 <div id="lives"></div><div id="keys"><kbd>J</kbd>攻击　<kbd>K</kbd>重击　<kbd>空格</kbd>翻滚　<kbd>WASD</kbd>移动</div>`);
 const objEl = $('#obj'), toastEl = $('#toast'), dmgLayer = $('#dmgs');
-const SK = { s1: $('#skillbar .s1'), s2: $('#skillbar .s2'), s3: $('#skillbar .s3'), ult: $('#skillbar .ult') };
+const SK = { s1: $('#skillbar .s1'), s2: $('#skillbar .s2'), ult: $('#skillbar .ult') };
 function objective(html) { objEl.innerHTML = ''; objEl.classList.remove('on'); }   // (fewer words on screen: the stage cards say it)
 function setLives() { const n = G.lives ?? 3; $('#lives').innerHTML = [0, 1, 2].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join(''); }
 let toastT = 0;
@@ -532,7 +533,7 @@ function updateNumbers(dt) {
 function newSkill(k) { const el = SK[k]; if (!el) return; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
 function setSkillUI() {
   const on = player.skillsOn;
-  const sets = [['s1', 'skill1', on >= 1 ? player.cd.skill1 / SKILL_CD.skill1 : 1], ['s2', 'skill2', on >= 2 ? player.cd.skill2 / SKILL_CD.skill2 : 1], ['s3', 'skill3', player.stealthOn ? (player.stealth ? 1 - player.stealth.t / STEALTH_DUR : player.cd.skill3 / SKILL_CD.skill3) : 1], ['ult', 'ult', on >= 3 ? 1 - player.rage / player.maxRage : 1]];
+  const sets = [['s1', 'skill1', on >= 1 ? player.cd.skill1 / SKILL_CD.skill1 : 1], ['s2', 'skill2', on >= 2 ? player.cd.skill2 / SKILL_CD.skill2 : 1], ['ult', 'ult', on >= 3 ? 1 - player.rage / player.maxRage : 1]];
   for (const [k, a, f] of sets) {
     const el = SK[k]; const p = `${Math.round(Math.max(0, f) * 100)}%`;
     if (el.style.getPropertyValue('--p') !== p) el.style.setProperty('--p', p);
@@ -572,7 +573,7 @@ function startFight(wave = 1) {
   G.state = 'fight'; director.max = 2; ui.showHUD(true); input.enabled = true;   // (no kill counter: fewer words on screen)
   $('#skillbar').classList.toggle('on', !TOUCH); $('#keys').classList.toggle('on', !TOUCH); touch?.show(true);
   boss.state = 'watch'; boss.noSummon = true; boss.f.play('idle', { loop: true, root: false });
-  player.skillsOn = wave >= 4 ? 3 : wave >= 3 ? 2 : 1; player.stealthOn = wave >= 2;
+  player.skillsOn = Math.max(TOUCH ? 2 : 1, wave >= 4 ? 3 : wave >= 3 ? 2 : 1); player.stealthOn = false;   // (影遁 is out: three skills; phones get the dash from the start, it is their dodge)
   if (wave === 1) {
     GUARD.forEach((_, i) => { if (soldiers[i].state === 'kneel') soldiers[i].rise(rand(0, 0.5)); });
     objective('斩 尽 兵 俑'); audio.setMusic('niumo_phase1', { fade: 1.0 });
@@ -598,7 +599,6 @@ function beat(delay, fn) { beats.push({ at: G.time + delay, fn }); }
 
 function spawnWave2() {
   G.wave = 2; director.max = 3; player.skillsOn = Math.max(player.skillsOn, 1);
-  beat(1.2, () => teach(['skill3']));
   objective('斩 尽 兵 俑 与 傩 面 卫');
   ui.card_('傩 面 卫', 'area', 2.8, '天 坛 禁 军 · 秦 历 二 二 四 七 年');
   beat(3.4, () => say('秦王：「朕的天下，朕的兵——万世不易，为朕而战。」', 'vo_qin_3', 7.4));
