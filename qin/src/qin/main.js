@@ -28,7 +28,9 @@ import { TouchControls, isTouchDevice } from './touch.js';
 import { QinSound } from './sound.js';
 import { buildHall, HALL_FLOOR } from './hall.js';
 import { createSnowGround } from './snowground.js';
-import { buildAltar } from './altar.js';
+import { buildAltar, buildRoofs } from './altar.js';
+import { createTour } from './tour.js';
+import { LOOK } from './atmos.js';
 import { clampToArena } from '../combat.js';
 
 const Q = new URLSearchParams(location.search);
@@ -148,9 +150,46 @@ function adaptResolution(rawDt) {
 const setLoad = s => { $('#load').textContent = s; };
 // the scan keeps only the Hall of Prayer (tools/splat/hall_cut.py: un-thinned, floaters cleaned); the altar, its stairs
 // and balustrades (altar.js) and the yard (snowground.js) are meshes. ?scan brings the whole scan back to compare.
-const HALL_SPLATS = { full: 'tiantan_hall_high.spz', ultra: 'tiantan_hall_high.spz', high: 'tiantan_hall_high.spz', medium: 'tiantan_hall_high.spz', low: 'tiantan_hall_low.spz' };
+// The hall itself is a second capture now: a low orbit round it (tools/splat/hall_merge.py: walls, doors, brackets and eave
+// undersides sharp), in its own frame, placed below. The old aerial scan keeps only what the orbit never saw (the roof
+// tops and the top cone): the roof_* files, moved 0.7 m / 0.9 m onto the altar's axis (the old hall sat off it).
+// ?oldhall brings back the old hall-only cut.
+const OLD_HALL = Q.has('oldhall') || Q.has('scan');
+const HALL_SPLATS = OLD_HALL
+  ? { full: 'tiantan_hall_high.spz', ultra: 'tiantan_hall_high.spz', high: 'tiantan_hall_high.spz', medium: 'tiantan_hall_high.spz', low: 'tiantan_hall_low.spz' }
+  : { full: 'tiantan_roof_high.spz', ultra: 'tiantan_roof_high.spz', high: 'tiantan_roof_high.spz', medium: 'tiantan_roof_high.spz', low: 'tiantan_roof_low.spz' };
 const arenaMod = await import('../arena_tiantan.js');
-const arena = await arenaMod.createArena({ scene, renderer, textures: {}, quality: QUALITY, phases: NIGHT_PHASES, splatFiles: Q.has('scan') ? undefined : HALL_SPLATS, onProgress: k => setLoad(`载入天坛… ${Math.round(k * 100)}%`) });
+const arena = await arenaMod.createArena({ scene, renderer, textures: {}, quality: QUALITY, phases: NIGHT_PHASES, splatFiles: Q.has('scan') ? undefined : HALL_SPLATS, onProgress: k => setLoad(`载入天坛… ${Math.round(k * 50)}%`) });
+let hall2 = null;
+// the scans have the plaque (true south) to game -X; the game's front, the 御路 stair, is +Z: turn the hall to face it
+const HALL_TURN = 89.6;
+if (!OLD_HALL) {
+  // the old scan's roofs: onto the altar's axis, then turned with the hall (below)
+  arena.splat.position.add(new THREE.Vector3(0.7, 0, 0.9)); arena.splat.updateMatrixWorld(true);
+  const splatRoot = arena.splat.parent;
+  const pivot = new THREE.Group(); pivot.position.set(0, 0, -60); splatRoot.add(pivot); pivot.updateMatrixWorld(true);
+  pivot.attach(arena.splat); pivot.rotation.y = THREE.MathUtils.degToRad(HALL_TURN); pivot.updateMatrixWorld(true);
+  const { SplatMesh } = await import('@sparkjsdev/spark');
+  // orbit raw: z up, 1/38 scale. (x, y, z) -> (x, z, -y), then a yaw of 314.5 deg (onto the old scan) + HALL_TURN; its
+  // centre (0.012, 0, -0.2 floor) -> (0, 6.6, -60)
+  const S = 38, q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), THREE.MathUtils.degToRad(314.5 + HALL_TURN))
+    .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2));
+  const orbit = (file, prog) => {
+    const url = 'assets/splat/' + file, packed = window.__packedBytes?.(url);
+    const m = new SplatMesh({ ...(packed ? { fileBytes: packed, fileName: file } : { url }), lod: Q.get('lod') !== '0',
+      onProgress: prog && (e => { if (e.lengthComputable) setLoad(`载入祈年殿… ${Math.round(50 + e.loaded / e.total * 50)}%`); }) });
+    m.quaternion.copy(q); m.scale.setScalar(S);
+    m.position.set(0, 14.2, -60).sub(new THREE.Vector3(0.012, 0, 0).applyQuaternion(q).multiplyScalar(S));
+    splatRoot.add(m); m.updateMatrixWorld(true);
+    return m;
+  };
+  hall2 = orbit(QUALITY === 'low' ? 'tiantan_hall2_low.spz' : 'tiantan_hall2_high.spz', true);
+  hall2.skin = orbit('tiantan_hall2skin.spz');
+  await Promise.all([hall2.initialized, hall2.skin.initialized]);
+  buildRoofs(scene);
+  // it hides and tints with the arena's splat (the water's reflection pass hides it, the phases tint it)
+  arena.hall2 = hall2;
+}
 Object.assign(arena.bounds, { minX: -15, maxX: 15, minZ: -10, maxZ: 12 });
 setLoad('载入角色…');
 const M = n => `assets/models/qin/${n}.glb`;
@@ -1447,6 +1486,33 @@ goBtn.addEventListener('click', begin);
 goBtn.addEventListener('touchend', e => { e.preventDefault(); begin(); });
 addEventListener('keydown', e => { if (e.code === 'Enter' && G.state === 'splash') begin(); });
 if (Q.has('auto')) begin();
+// 巡游: the title screen's second button (?tour starts there): a camera tour of the hall, nobody about
+const tourHide = document.createElement('style');
+tourHide.textContent = 'body.touring #hud,body.touring #hp,body.touring #st,body.touring #skillbar,body.touring #lives,body.touring #obj,body.touring #tut,body.touring #keys,body.touring #toast,body.touring #subtitle,body.touring .card,body.touring #boss,body.touring #dbar,body.touring #kills,body.touring #dmgs,body.touring #touch{display:none!important}';
+document.head.appendChild(tourHide);
+const tourHidden = [];
+const tour = createTour({ camera, canvas: renderer.domElement, atmos,
+  onEnter() {
+    G.state = 'tour'; document.body.classList.add('touring'); ui.showHUD(false); touch?.show(false);
+    splash.style.transition = 'opacity .6s'; splash.classList.add('hide');
+    renderer.domElement.style.touchAction = 'none';
+    tourHidden.length = 0;
+    for (const o of [player.f.root, boss.f.root, ...soldiers.map(s => s.f.root)]) if (o.visible) { tourHidden.push(o); o.visible = false; }
+    dragon.show(false);
+  },
+  onExit(prevLook) {
+    for (const o of tourHidden) o.visible = true;
+    document.body.classList.remove('touring');
+    atmos.setLook(Object.keys(LOOK).find(k => LOOK[k] === prevLook) ?? 'dusk');
+    dragon.show(true); dragon.orbit({ c: new THREE.Vector3(0, 26, -44), r: 52, y: 30, speed: 15, dir: 1 });
+    G.state = 'splash'; splash.classList.remove('hide');
+  },
+});
+const tourBtn = splash.querySelector('.go2');
+const tourGo = e => { e?.preventDefault?.(); if (G.state === 'splash') tour.start(0); };
+tourBtn?.addEventListener('click', tourGo);
+tourBtn?.addEventListener('touchend', tourGo);
+if (Q.has('tour')) tour.start(+Q.get('tour') || 0);
 function restart() {
   if (G.state !== 'dead' && G.state !== 'victory' && G.state !== 'roam') return;
   const fromRoam = G.state === 'roam';
@@ -1498,7 +1564,7 @@ if (Q.has('pose') || Q.has('vid')) {
     }
   }, 300);
 }
-window.__qin = { vidStrike, dragonFoe, get cine() { return cine; }, perf, scene, PROF, post: { bloom, raysPass, finalPass, renderer }, pr: () => pixelRatio, atmos, arena, camera, G, player, boss, soldiers, camRig, dragon, skills, startFight, spawnWave2, bossLeap, dragonAttack, setSlow: slowmo, restart };
+window.__qin = { tour, vidStrike, dragonFoe, get cine() { return cine; }, perf, scene, PROF, post: { bloom, raysPass, finalPass, renderer }, pr: () => pixelRatio, atmos, arena, camera, G, player, boss, soldiers, camRig, dragon, skills, startFight, spawnWave2, bossLeap, dragonAttack, setSlow: slowmo, restart };
 
 const KN = $('#kills .n'), KC = $('#kills .c');
 const hudText = (el, t) => { if (el.textContent !== t) el.textContent = t; };
@@ -1535,6 +1601,8 @@ function frame(now) {
     camera.position.set(26 + Math.sin(t * 0.07) * 5, 33 + Math.sin(t * 0.11) * 1.5, 47 + Math.cos(t * 0.07) * 3);
     camera.lookAt(0, 14, -50);
     if (camera.fov !== 50) { camera.fov = 50; camera.updateProjectionMatrix(); }
+  } else if (G.state === 'tour') {
+    tour.update(rdt);
   } else if (G.state !== 'splash') {
     const live = soldiers.filter(s => !s.dead && !s.gone);
     const enemies = boss.targetable ? [...live, boss] : [...live];
@@ -1788,6 +1856,14 @@ function frame(now) {
   // the charge in its jaws: small when the lens is near it, never a disc over the whole screen
   if (dragon.glow) { const dc = camera.position.distanceTo(dragon.glow.position); if (dc < 20) dragon.glow.scale.multiplyScalar(Math.max(0.12, dc / 20)); }
   arena.update(rdt, G.time, camera);
+  if (hall2) {
+    // the roof tops: the orbit's own (its tiles, seen from below) when the lens is low, the old aerial scan's from above
+    const e = THREE.MathUtils.radToDeg(Math.atan2(camera.position.y - 24, Math.hypot(camera.position.x, camera.position.z + 60)));
+    const k = THREE.MathUtils.smoothstep(e, 3, 13);
+    hall2.skin.opacity = 1 - k; arena.splat.opacity = k;
+    for (const m of [hall2, hall2.skin]) { m.recolor.copy(arena.splat.recolor); m.visible = arena.splat.visible; }
+    hall2.skin.visible &&= k < 0.999;
+  }
   camFill.position.copy(camera.position).add(_v.set(0, 0.6, 0));
   atmos.update(rdt, fx); ground?.update(rdt);
   audio.setListener({ position: camera.position, forward: camera.getWorldDirection(_v) }); sound.setListener(camera.position);

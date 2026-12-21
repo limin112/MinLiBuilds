@@ -230,10 +230,10 @@ export function createSnowGround({ scene, arena }) {
   refl.updateMatrixWorld();
   const invRefl = refl.matrixWorld.clone().invert(), mirror = refl.onBeforeRender;
   refl.onBeforeRender = function (r, sc, cam, ...rest) {
-    const splat = arena.splat.visible;
-    mesh.visible = false; arena.splat.visible = false;
+    const sp = [arena.splat, arena.hall2, arena.hall2?.skin].filter(Boolean), vis = sp.map(m => m.visible);
+    mesh.visible = false; sp.forEach(m => { m.visible = false; });
     mirror.call(this, r, sc, cam, ...rest);
-    mesh.visible = true; arena.splat.visible = splat;
+    mesh.visible = true; sp.forEach((m, i) => { m.visible = vis[i]; });
     uniforms.uTexMat.value.copy(refl.material.uniforms.textureMatrix.value).multiply(invRefl);
   };
   uniforms.tReflect.value = refl.getRenderTarget().texture;

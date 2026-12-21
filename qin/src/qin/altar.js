@@ -273,3 +273,53 @@ export function buildAltar(scene) {
   scene.add(group);
   return { group };
 }
+
+// ---- the hall's three roofs and two drums, as shells just under the scanned roofs: the low orbit capture never saw the
+// roof tops (and the hall inside, hall.js, would show through from above). Seen from below they are culled (one-sided),
+// so the scan's eaves and tiles are what you see there; from above they close the roofs, the old aerial scan's roof
+// tops lying on them (main.js fades the two skins by the camera's height). Profiles: tools/splat/hall_merge.py ROOFS.
+export const ROOFS = [
+  [[14.9, 14.1], [14.0, 14.35], [13.0, 14.7], [12.0, 15.1], [11.0, 15.65], [10.3, 16.3], [9.9, 16.7], [9.6, 16.75]],
+  [[12.8, 20.1], [12.0, 20.25], [11.0, 20.5], [10.0, 20.9], [9.0, 21.35], [8.3, 21.7], [6.5, 21.8]],
+  [[9.9, 27.2], [9.0, 27.35], [8.0, 27.6], [7.0, 28.2], [6.0, 28.7], [5.0, 29.45], [4.0, 30.2], [3.0, 31.0], [2.0, 32.1], [1.2, 32.8], [0.0, 33.0]],
+];
+function tileTexture() {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 64; const g = c.getContext('2d');
+  // glazed tile rows running down the slope, snow lying in the channels between the rolls
+  const gr = g.createLinearGradient(0, 0, 64, 0);
+  gr.addColorStop(0, '#2a3850'); gr.addColorStop(0.2, '#c8cfdb'); gr.addColorStop(0.5, '#e4e8ef'); gr.addColorStop(0.8, '#c8cfdb'); gr.addColorStop(1, '#2a3850');
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  g.fillStyle = 'rgba(30,40,60,0.18)'; for (let y = 0; y < 64; y += 16) g.fillRect(0, y, 64, 2);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+  return t;
+}
+function latticeTexture() {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 256; const g = c.getContext('2d');
+  g.fillStyle = '#6e1a12'; g.fillRect(0, 0, 128, 256);
+  g.strokeStyle = '#4a0f0a'; g.lineWidth = 3;
+  for (let x = -256; x < 384; x += 16) { g.beginPath(); g.moveTo(x, 40); g.lineTo(x + 216, 256); g.stroke(); g.beginPath(); g.moveTo(x, 256); g.lineTo(x + 216, 40); g.stroke(); }
+  g.fillStyle = '#1f5a5a'; g.fillRect(0, 0, 128, 30); g.fillStyle = '#c99a3c'; g.fillRect(0, 30, 128, 6); g.fillRect(0, 0, 128, 3);
+  g.fillStyle = '#7d1f15'; g.fillRect(0, 36, 8, 220); g.fillRect(120, 36, 8, 220);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8;
+  return t;
+}
+export function buildRoofs(scene) {
+  const group = new THREE.Group(); group.name = 'hall-roofs'; group.position.set(0, 0, -60);
+  const tex = tileTexture();
+  for (const prof of ROOFS) {
+    const pts = prof.map(([r, y]) => new THREE.Vector2(r, y));          // eave -> top: bottom to top, faces out and up
+    const geo = new THREE.LatheGeometry(pts, 128);
+    const len = prof.reduce((s, p, i) => i ? s + Math.hypot(p[0] - prof[i - 1][0], p[1] - prof[i - 1][1]) : 0, 0);
+    const map = tex.clone(); map.needsUpdate = true; map.repeat.set(Math.round(prof[0][0] * 2 * Math.PI / 0.35), len / 0.3);
+    const m = new THREE.Mesh(geo, marble({ color: 0xffffff, map, snow: 0.3 }));
+    m.castShadow = false; m.receiveShadow = true; group.add(m);
+  }
+  // drums between the roofs: red lattice windows under a painted beam (what the orbit could not see over the eaves)
+  for (const [r, y0, y1] of [[9.55, 16.6, 20.6], [6.45, 21.7, 27.6]]) {
+    const map = latticeTexture(); map.repeat.set(Math.round(2 * Math.PI * r / 2.2), 1);
+    const d = new THREE.Mesh(new THREE.CylinderGeometry(r, r, y1 - y0, 96, 1, true), new THREE.MeshLambertMaterial({ map }));
+    d.position.y = (y0 + y1) / 2; group.add(d);
+  }
+  scene.add(group);
+  return { group };
+}
