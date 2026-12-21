@@ -34,7 +34,18 @@ const CSS = `
 #touch .b-s1 { background-image: url(assets/ui/skill_ice.jpg) !important; } #touch .b-s2 { background-image: url(assets/ui/skill_dash.jpg) !important; }
 #touch .b-s3 { background-image: url(assets/ui/skill_shadow.jpg) !important; } #touch .b-ult { background-image: url(assets/ui/skill_wind.jpg) !important; }
 #touch .b-pause { width: 40px; height: 40px; right: 18px; top: 18px; font-size: 15px; }
-@media (orientation: portrait) { #rotate { display: flex !important; } }
+/* held upright: a tighter fan in the bottom-right corner, the stick gets the left 40% */
+@media (orientation: portrait) {
+  #touch .zl { width: 40%; } #touch .zr { width: 60%; }
+  #touch .b-light { width: 84px; height: 84px; right: 22px; bottom: 40px; font-size: 28px; }
+  #touch .b-heavy { width: 62px; height: 62px; right: 116px; bottom: 26px; }
+  #touch .b-roll  { width: 62px; height: 62px; right: 26px; bottom: 138px; }
+  #touch .b-s1    { width: 52px; height: 52px; right: 108px; bottom: 106px; }
+  #touch .b-s2    { width: 52px; height: 52px; right: 188px; bottom: 50px; }
+  #touch .b-s3    { width: 50px; height: 50px; right: 178px; bottom: 124px; }
+  #touch .b-ult   { width: 58px; height: 58px; right: 100px; bottom: 176px; }
+  #touch .b-pause { width: 36px; height: 36px; right: 14px; top: 14px; }
+}
 @media (max-height: 520px) {
   #subtitle { font-size: 14px !important; bottom: 40% !important; letter-spacing: .1em !important; }
   #kills { right: 74px !important; top: 8px !important; } #kills .n { font-size: 34px !important; } #kills .l { font-size: 11px !important; } #kills .c { font-size: 16px !important; }
@@ -44,8 +55,6 @@ const CSS = `
   .card .t { font-size: 38px !important; } .card.name .t { font-size: 28px !important; } .card .s { font-size: 12px !important; }
   #toast { font-size: 16px !important; top: 14% !important; }
 }
-#rotate { position: fixed; inset: 0; z-index: 9; display: none; align-items: center; justify-content: center; background: #050506; color: #eadfc6;
-  font: 18px "Noto Serif SC", serif; letter-spacing: .3em; text-align: center; line-height: 2; }
 `;
 
 export class TouchControls {
@@ -58,7 +67,6 @@ export class TouchControls {
       <div class="btn b-s1" data-a="skill1">寒<div class="cd"></div></div><div class="btn b-s2" data-a="skill2">匕<div class="cd"></div></div><div class="btn b-s3" data-a="skill3">影<div class="cd"></div></div>
       <div class="btn b-ult" data-a="ult">风<div class="cd"></div></div><div class="btn b-pause" data-a="skip">⏭</div>`;
     document.body.appendChild(el);
-    const rot = document.createElement('div'); rot.id = 'rotate'; rot.innerHTML = '请 横 屏<br><small>横过手机来玩</small>'; document.body.appendChild(rot);
     this.stick = el.querySelector('.stick'); this.knob = el.querySelector('.knob');
     this.stickId = null; this.lookId = null; this.lookLast = null;
     const zl = el.querySelector('.zl'), zr = el.querySelector('.zr');

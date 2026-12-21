@@ -35,6 +35,7 @@ const Q = new URLSearchParams(location.search);
 const $ = s => document.querySelector(s);
 const rand = (a, b) => a + Math.random() * (b - a);
 const TOUCH = isTouchDevice();
+if (TOUCH) document.documentElement.classList.add('touch');      // (the splash shows the touch controls line)
 const QUALITY = Q.get('quality') || (TOUCH ? 'low' : 'high');
 
 // ------------------------------------------------------------------ renderer + post
@@ -358,16 +359,18 @@ const dragonFoe = {
 // few seconds, and goes whether or not you press it. Once you have used a move it stops being suggested. A new skill is
 // announced (and unlocked) when the story gives it.
 const TUT = {
+  // the first thing on screen when the fight starts: the two attack keys
+  basics: { k: 'J　K', t: '斩 · 重 击', touch: '「斩」「重」', need: 99, sub: 'J 攻 击 · K 重 击 · 空 格 翻 滚 · W A S D 移 动', tsub: '左 半 屏 拖 动 移 动 · 「闪」翻 滚' },
   move: { k: 'W A S D', t: '移 动', touch: '左 侧 拖 动', need: 0.9 },
-  light: { k: '左 键 / J', t: '斩', touch: '「斩」', need: 3, sub: '连 按 可 连 斩' },
-  heavy: { k: '右 键 / K', t: '重 击', touch: '「重」', need: 1 },
+  light: { k: 'J', t: '斩', touch: '「斩」', need: 3, sub: '攻 击 · 连 按 可 连 斩（鼠 标 左 键 亦 可）' },
+  heavy: { k: 'K', t: '重 击', touch: '「重」', need: 1, sub: '蓄 力 一 击 · 破 防（鼠 标 右 键 亦 可）' },
   roll: { k: '空 格', t: '翻 滚', touch: '「闪」', need: 1, sub: '敌 人 出 招 · 翻 滚 无 敌' },
   skill1: { k: 'Q', t: '易 水 寒', touch: '「寒」', need: 1, sub: '冰 刃 破 阵 · 群 敌 围 上 时 用' },
   skill2: { k: 'E', t: '图 穷 匕 见', touch: '「匕」', need: 1, sub: '新 招 · 瞬 身 一 刺' },
   skill3: { k: 'V', t: '影 遁', touch: '「影」', need: 1, sub: '新 招 · 留 下 残 影 · 隐 身 游 走 · 出 手 暴 击' },
   ult: { k: 'R', t: '风 萧 萧', touch: '「风」', need: 1, sub: '怒 气 已 满 · 大 招' },
 };
-const TUT_ACT = { move: null, light: 'light', heavy: 'heavy', roll: 'roll', skill1: 'skill1', skill2: 'skill2', skill3: 'skill3', ult: 'ult' };
+const TUT_ACT = { basics: 'light', move: null, light: 'light', heavy: 'heavy', roll: 'roll', skill1: 'skill1', skill2: 'skill2', skill3: 'skill3', ult: 'ult' };
 const didAct = {};                       // how often each move has been used
 const HINT = { cur: null, t: 0, last: -9, shown: {} };
 function unlockSkill(k) {
@@ -383,7 +386,8 @@ function hint(k, force = false) {
   if (!force && ((didAct[k] || 0) >= T.need || HINT.cur || G.time - HINT.last < 2.2 || (HINT.shown[k] || 0) >= 1)) return;
   HINT.cur = k; HINT.t = force ? 5 : 3.2; HINT.shown[k] = (HINT.shown[k] || 0) + 1;
   const el = $('#tut');
-  el.classList.remove('ok'); el.innerHTML = `<div class="k">${TOUCH ? T.touch : T.k}</div><div><div class="t">${T.t}</div>${T.sub ? `<div class="s">${T.sub}</div>` : ''}</div>`;
+  const sub = TOUCH ? (T.tsub ?? T.sub) : T.sub;
+  el.classList.remove('ok'); el.innerHTML = `<div class="k">${TOUCH ? T.touch : T.k}</div><div><div class="t">${T.t}</div>${sub ? `<div class="s">${sub}</div>` : ''}</div>`;
   el.classList.add('on');
   document.querySelectorAll('#touch .btn.hint').forEach(b => b.classList.remove('hint'));
   if (TOUCH && TUT_ACT[k]) document.querySelector(`#touch .btn[data-a="${TUT_ACT[k]}"]`)?.classList.add('hint');
@@ -394,6 +398,10 @@ function hideHint() {
 }
 function tutEvent(kind, amt = 1) {
   didAct[kind] = (didAct[kind] || 0) + amt;
+  // the opening J / K card is done once both have been used
+  if (HINT.cur === 'basics' && (didAct.light || 0) >= 1 && (didAct.heavy || 0) >= 1) {
+    const el = $('#tut'); el.classList.add('ok'); el.innerHTML = `<div class="k">✓</div><div><div class="t">${TUT.basics.t}</div></div>`; HINT.t = Math.min(HINT.t, 0.8); return;
+  }
   if (HINT.cur !== kind || didAct[kind] < TUT[kind].need) return;
   const el = $('#tut'); el.classList.add('ok'); el.innerHTML = `<div class="k">✓</div><div><div class="t">${TUT[kind].t}</div></div>`;
   HINT.t = Math.min(HINT.t, 0.7);
@@ -455,12 +463,29 @@ body.cine #skillbar, body.cine #tut, body.cine #keys, body.cine #obj, body.cine 
 #toast { position: fixed; left: 50%; top: 22%; transform: translateX(-50%); text-align: center; font: 22px var(--serif); letter-spacing: .4em; color: #fff0c8;
   text-shadow: 0 0 18px rgba(255,170,80,.8), 0 2px 6px #000; opacity: 0; transition: opacity .5s; pointer-events: none; }
 #toast.on { opacity: 1; } #toast small { display: block; margin-top: 8px; font-size: 13px; letter-spacing: .3em; color: #d8c8a8; }
-#keys { position: fixed; left: 26px; bottom: 16px; font: 12px -apple-system, var(--serif); letter-spacing: .12em; color: #d8cdb5; text-shadow: 0 1px 4px #000; opacity: 0; transition: opacity .6s; text-align: left; line-height: 1.8; pointer-events: none; }
-#keys.on { opacity: 0; }
+#keys { position: fixed; left: 26px; bottom: 16px; font: 13px -apple-system, var(--serif); letter-spacing: .12em; color: #e6dbc2; text-shadow: 0 1px 4px #000; opacity: 0; transition: opacity .6s; text-align: left; line-height: 2; pointer-events: none; }
+#keys.on { opacity: .9; }
+#keys kbd { display: inline-block; min-width: 14px; padding: 0 6px; margin-right: 4px; border: 1px solid rgba(243,220,160,.7); border-radius: 4px; font: 700 12px -apple-system, sans-serif; color: #fff3d0; text-align: center; background: rgba(20,14,8,.55); }
 #lives { position: fixed; left: 44px; top: 74px; display: flex; gap: 8px; pointer-events: none; }
 #lives i { width: 12px; height: 12px; transform: rotate(45deg); border: 1.5px solid #f3dca0; background: transparent; box-shadow: 0 0 6px rgba(0,0,0,.6); }
 #lives i.on { background: linear-gradient(135deg, #ffe7a8, #c98b2e); }
 body.cine #lives { opacity: 0; }
+/* a phone held upright (or any tall window): the HUD packs to the narrow width; the bars move to the top, clear of
+   the buttons in the bottom corner */
+@media (orientation: portrait) {
+  #hp { left: 16px !important; top: 18px !important; width: 54vw !important; } #st { left: 16px !important; top: 32px !important; width: 40vw !important; }
+  #lives { left: 18px !important; top: 48px !important; } #obj { left: 16px !important; top: 66px !important; font-size: 12px !important; letter-spacing: .14em !important; }
+  #boss { top: 96px !important; bottom: auto !important; width: 90vw !important; } #boss .name { font-size: 12px !important; margin-bottom: 4px !important; }
+  #dbar { top: 140px !important; bottom: auto !important; width: 90vw !important; }
+  #kills { right: 16px !important; top: 62px !important; } #kills .n { font-size: 32px !important; } #kills .l { font-size: 11px !important; letter-spacing: 4px !important; } #kills .c { font-size: 15px !important; }
+  #subtitle { bottom: 38% !important; font-size: 15px !important; letter-spacing: .08em !important; padding: 0 18px !important; line-height: 1.6 !important; }
+  .card .t { font-size: 38px !important; } .card.name .t { font-size: 30px !important; } .card .s { font-size: 12px !important; letter-spacing: .2em !important; }
+  #tut { top: 24%; left: 4vw; right: 4vw; transform: none; justify-content: center; box-sizing: border-box; padding: 10px 14px 10px 10px; gap: 10px; } #tut .t { font-size: 18px; letter-spacing: .2em; } #tut .s { font-size: 11px; letter-spacing: .1em; }
+  #tut .k { font-size: 15px; padding: 6px 8px; min-width: 36px; }
+  #toast { top: 27%; font-size: 16px; letter-spacing: .2em; width: 90vw; } #toast small { font-size: 11px; letter-spacing: .15em; }
+  #bigtitle .s { font-size: 13px; letter-spacing: .5em; text-indent: .5em; }
+  #dmgs .d { font-size: 20px; } #dmgs .d.h { font-size: 26px; } #dmgs .d.k { font-size: 24px; }
+}
 #bigtitle { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; opacity: 0; }
 #bigtitle .t { font: 900 clamp(90px, 15vw, 210px) "Noto Serif SC", serif; letter-spacing: .25em; text-indent: .25em; color: #fff2d0;
   text-shadow: 0 0 40px rgba(255,160,60,.9), 0 0 90px rgba(255,90,30,.6), 0 6px 0 rgba(80,20,0,.6); }
@@ -473,7 +498,7 @@ document.head.appendChild(hudCss);
 document.body.insertAdjacentHTML('beforeend', `<div id="obj"></div>
 <div id="skillbar"><div class="sk s1">寒<div class="cd"></div><div class="n"></div><span class="nm">易水寒</span><span class="k">Q</span></div><div class="sk s2">匕<div class="cd"></div><div class="n"></div><span class="nm">图穷匕见</span><span class="k">E</span></div><div class="sk s3">影<div class="cd"></div><div class="n"></div><span class="nm">影遁</span><span class="k">V</span></div><div class="sk ult">风<div class="cd"></div><div class="n"></div><span class="nm">风萧萧</span><span class="k">R</span></div></div>
 <div id="dbar"><div class="name">祖 龙</div><div class="track"><div class="fill"></div></div></div><div id="dmgs"></div><div id="toast"></div><div id="tut"></div><div id="bigtitle"><div class="t">刺秦</div><div class="s">平 行 宇 宙 · 秦 未 亡</div></div>
-<div id="lives"></div><div id="keys">左键 / J 斩 · 右键 / K 重击 · 空格 闪避 · Shift 疾跑<br>Q 易水寒 · E 图穷匕见 · V 影遁 · R 风萧萧（怒满）</div>`);
+<div id="lives"></div><div id="keys"><kbd>J</kbd>斩　<kbd>K</kbd>重击　<kbd>空格</kbd>翻滚　<kbd>WASD</kbd>移动　<kbd>Shift</kbd>疾跑<br><kbd>Q</kbd>易水寒　<kbd>E</kbd>图穷匕见　<kbd>V</kbd>影遁　<kbd>R</kbd>风萧萧（怒满）</div>`);
 const objEl = $('#obj'), toastEl = $('#toast'), dmgLayer = $('#dmgs');
 const SK = { s1: $('#skillbar .s1'), s2: $('#skillbar .s2'), s3: $('#skillbar .s3'), ult: $('#skillbar .ult') };
 function objective(html) { objEl.innerHTML = ''; objEl.classList.remove('on'); }   // (fewer words on screen: the stage cards say it)
@@ -547,6 +572,7 @@ function startFight(wave = 1) {
     beat(5.4, () => say('荆轲：「所以，我来了这个世界。」', 'vo_jk_1', 2.6));
     for (const k in didAct) delete didAct[k];
     G.fightT0 = G.time; HINT.shown = {};
+    beat(0.6, () => { hint('basics', true); HINT.t = 9; });          // J 斩 · K 重击, before anything else
     return;
   }
   audio.setMusic('niumo_phase1', { fade: 1.0 });
@@ -1400,7 +1426,7 @@ async function begin() {
   splash.style.transition = 'opacity .6s'; splash.classList.add('hide');
   try { await audio.unlock(); } catch {}
   try { await sound.unlock(); } catch {}
-  if (TOUCH) { try { await document.documentElement.requestFullscreen?.(); await screen.orientation?.lock?.('landscape'); } catch {} }
+  if (TOUCH) { try { await document.documentElement.requestFullscreen?.(); } catch {} }     // either way up: portrait is played too
   if (Q.has('skip') || Q.has('wave') || Q.has('roam')) {
     const w = Q.get('wave');
     camRig.initialized = false; camRig.yaw = Math.PI;
@@ -1759,6 +1785,10 @@ function frame(now) {
   audio.setListener({ position: camera.position, forward: camera.getWorldDirection(_v) }); sound.setListener(camera.position);
   audio.update(rdt);
   // god rays from wherever the sun is on screen
+  // a phone held upright: widen the lens for this frame (every camera and cut is framed for a wide screen), so the
+  // view is as wide as a 3:4 one would be; put back after the render, the game's own fov is untouched
+  const fov0 = camera.fov, narrow = Math.min(1, camera.aspect / 0.75);
+  if (narrow < 1) { camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(fov0) / 2) / narrow)); camera.updateProjectionMatrix(); }
   _sun.copy(SUN_DIR).multiplyScalar(800).add(camera.position).project(camera);
   const onScreen = _sun.z < 1 ? Math.max(0, 1 - Math.max(Math.abs(_sun.x), Math.abs(_sun.y)) * 0.6) : 0;
   raysPass.uniforms.uSun.value.set(_sun.x * 0.5 + 0.5, _sun.y * 0.5 + 0.5);
@@ -1771,6 +1801,7 @@ function frame(now) {
   renderer.getDrawingBufferSize(_dbs); sharpPass.uniforms.uTexel.value.set(1 / _dbs.x, 1 / _dbs.y);
   const tB = performance.now();
   composer.render();
+  if (narrow < 1) { camera.fov = fov0; camera.updateProjectionMatrix(); }
   PROF.logic += tB - tA; PROF.render += performance.now() - tB; PROF.n++;
 }
 frame(performance.now());
