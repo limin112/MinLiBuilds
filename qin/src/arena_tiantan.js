@@ -68,7 +68,7 @@ export async function createArena({ scene, renderer, quality = 'high', onProgres
   const splat = new SplatMesh({
     ...(packed ? { fileBytes: packed, fileName: 'tiantan.spz' } : { url: SPLAT_URL }),
     lod: QS.get('lod') !== '0',
-    onProgress: e => { if (e.lengthComputable) onProgress?.(e.loaded / e.total); },
+    onProgress: e => { if (e.lengthComputable) onProgress?.(e.loaded / e.total, e); },
   });
   // 180 deg about X ((x, y, z) -> (x, -y, -z): up becomes +Y), then a yaw that puts the hall straight down game -Z
   const al = Math.hypot(...AXIS), ax = AXIS[0] / al, az = AXIS[1] / al;

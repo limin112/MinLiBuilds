@@ -147,7 +147,10 @@ function adaptResolution(rawDt) {
 }
 
 // ------------------------------------------------------------------ load
-const setLoad = s => { $('#load').textContent = s; };
+const setLoad = s => { window.__loadStage = s.replace(/\s*\d+%$/, ''); window.__loadTick?.(); };
+// (the scans load in Spark's worker, out of sight of the page's fetch count: their own progress adds them)
+window.__splatBytes = {};
+window.__loadExpect = QUALITY === 'low' ? window.__LOAD_BYTES?.low : window.__LOAD_BYTES?.high;
 // the scan keeps only the Hall of Prayer (tools/splat/hall_cut.py: un-thinned, floaters cleaned); the altar, its stairs
 // and balustrades (altar.js) and the yard (snowground.js) are meshes. ?scan brings the whole scan back to compare.
 // The hall itself is a second capture now: a low orbit round it (tools/splat/hall_merge.py: walls, doors, brackets and eave
@@ -158,8 +161,10 @@ const OLD_HALL = Q.has('oldhall') || Q.has('scan');
 const HALL_SPLATS = OLD_HALL
   ? { full: 'tiantan_hall_high.spz', ultra: 'tiantan_hall_high.spz', high: 'tiantan_hall_high.spz', medium: 'tiantan_hall_high.spz', low: 'tiantan_hall_low.spz' }
   : { full: 'tiantan_roof_high.spz', ultra: 'tiantan_roof_high.spz', high: 'tiantan_roof_high.spz', medium: 'tiantan_roof_high.spz', low: 'tiantan_roof_low.spz' };
+setLoad('载入天坛…');
 const arenaMod = await import('../arena_tiantan.js');
-const arena = await arenaMod.createArena({ scene, renderer, textures: {}, quality: QUALITY, phases: NIGHT_PHASES, splatFiles: Q.has('scan') ? undefined : HALL_SPLATS, onProgress: k => setLoad(`载入天坛… ${Math.round(k * 50)}%`) });
+const arena = await arenaMod.createArena({ scene, renderer, textures: {}, quality: QUALITY, phases: NIGHT_PHASES, splatFiles: Q.has('scan') ? undefined : HALL_SPLATS, onProgress: (k, e) => { window.__splatBytes.roof = e.loaded; } });
+setLoad('载入祈年殿…');
 let hall2 = null;
 // the scans have the plaque (true south) to game -X; the game's front, the 御路 stair, is +Z: turn the hall to face it
 const HALL_TURN = 89.6;
@@ -174,18 +179,22 @@ if (!OLD_HALL) {
   // centre (0.012, 0, -0.2 floor) -> (0, 6.6, -60)
   const S = 38, q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), THREE.MathUtils.degToRad(314.5 + HALL_TURN))
     .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2));
-  const orbit = (file, prog) => {
+  const orbit = file => {
     const url = 'assets/splat/' + file, packed = window.__packedBytes?.(url);
     const m = new SplatMesh({ ...(packed ? { fileBytes: packed, fileName: file } : { url }), lod: Q.get('lod') !== '0',
-      onProgress: prog && (e => { if (e.lengthComputable) setLoad(`载入祈年殿… ${Math.round(50 + e.loaded / e.total * 50)}%`); }) });
+      onProgress: e => { window.__splatBytes[file] = e.loaded; } });
     m.quaternion.copy(q); m.scale.setScalar(S);
     m.position.set(0, 14.2, -60).sub(new THREE.Vector3(0.012, 0, 0).applyQuaternion(q).multiplyScalar(S));
     splatRoot.add(m); m.updateMatrixWorld(true);
     return m;
   };
-  hall2 = orbit(QUALITY === 'low' ? 'tiantan_hall2_low.spz' : 'tiantan_hall2_high.spz', true);
+  hall2 = orbit(QUALITY === 'low' ? 'tiantan_hall2_low.spz' : 'tiantan_hall2_high.spz');
   hall2.skin = orbit('tiantan_hall2skin.spz');
   await Promise.all([hall2.initialized, hall2.skin.initialized]);
+  // every splat drawn, none swapped: over the level-of-detail budget Spark re-picks which to keep as the lens moves,
+  // and on the slowly drifting title shot that read as flicker (the phones' 220k budget was under these files' 257k)
+  // (all three files: high 521k, low 212k)
+  if (!Q.get('splats')) arena.spark.lodSplatCount = 6e5;
   buildRoofs(scene);
   // it hides and tints with the arena's splat (the water's reflection pass hides it, the phases tint it)
   arena.hall2 = hall2;
@@ -1486,7 +1495,7 @@ goBtn.addEventListener('click', begin);
 goBtn.addEventListener('touchend', e => { e.preventDefault(); begin(); });
 addEventListener('keydown', e => { if (e.code === 'Enter' && G.state === 'splash') begin(); });
 if (Q.has('auto')) begin();
-// 巡游: the title screen's second button (?tour starts there): a camera tour of the hall, nobody about
+// 巡游: a camera tour of the hall, nobody about. Only by link (?tour): kept off the title screen
 const tourHide = document.createElement('style');
 tourHide.textContent = 'body.touring #hud,body.touring #hp,body.touring #st,body.touring #skillbar,body.touring #lives,body.touring #obj,body.touring #tut,body.touring #keys,body.touring #toast,body.touring #subtitle,body.touring .card,body.touring #boss,body.touring #dbar,body.touring #kills,body.touring #dmgs,body.touring #touch{display:none!important}';
 document.head.appendChild(tourHide);
@@ -1508,10 +1517,6 @@ const tour = createTour({ camera, canvas: renderer.domElement, atmos,
     G.state = 'splash'; splash.classList.remove('hide');
   },
 });
-const tourBtn = splash.querySelector('.go2');
-const tourGo = e => { e?.preventDefault?.(); if (G.state === 'splash') tour.start(0); };
-tourBtn?.addEventListener('click', tourGo);
-tourBtn?.addEventListener('touchend', tourGo);
 if (Q.has('tour')) tour.start(+Q.get('tour') || 0);
 function restart() {
   if (G.state !== 'dead' && G.state !== 'victory' && G.state !== 'roam') return;

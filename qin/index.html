@@ -11,6 +11,36 @@
 <title>刺秦 · 祖龙</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;900&display=swap" rel="stylesheet">
+<script>
+/* loading, as a percentage of the bytes the game needs (fetch bodies counted as they stream in, the page's own scripts
+   and styles as they finish), so a slow line shows it is moving. __LOAD_BYTES: measured at ready (test/load_bytes.mjs). */
+window.__LOAD_BYTES = { high: 55.9e6, low: 52.0e6 };
+(() => {
+  let got = 0, shown = 0;
+  const of = window.fetch.bind(window);
+  window.fetch = async (...a) => {
+    const r = await of(...a);
+    if (!r.ok || !r.body || r.type === 'opaque' || r.status !== 200) return r;
+    const counted = r.body.pipeThrough(new TransformStream({ transform(ch, c) { got += ch.byteLength; c.enqueue(ch); } }));
+    const out = new Response(counted, { status: r.status, statusText: r.statusText, headers: r.headers });
+    Object.defineProperty(out, 'url', { value: r.url });
+    return out;
+  };
+  try {
+    new PerformanceObserver(l => { for (const e of l.getEntries()) if (e.initiatorType !== 'fetch' && e.initiatorType !== 'xmlhttprequest') got += e.decodedBodySize || e.transferSize || 0; })
+      .observe({ type: 'resource', buffered: true });
+  } catch {}
+  window.__loadBytes = () => got + Object.values(window.__splatBytes || {}).reduce((a, b) => a + b, 0);
+  window.__loadTick = () => {
+    const el = document.getElementById('load'); if (!el) return;
+    const exp = window.__loadExpect || window.__LOAD_BYTES.high;
+    const k = exp ? Math.min(99, Math.floor(window.__loadBytes() / exp * 100)) : 0;
+    shown = Math.max(shown, k);
+    el.textContent = `${window.__loadStage || '载入中…'}  ${shown}%`;
+  };
+  const iv = setInterval(() => { if (window.__ready) { clearInterval(iv); return; } window.__loadTick(); }, 200);
+})();
+</script>
 <script type="importmap">
 { "imports": { "three": "./lib/three/build/three.module.js", "three/addons/": "./lib/three/examples/jsm/",
   "@sparkjsdev/spark": "./lib/spark/dist/spark.module.js" } }
@@ -137,11 +167,6 @@
   #splash.ready::before { opacity: 0; }
   #splash.ready .sp { pointer-events: auto; }
   #splash.ready .go { display: inline-block; } #splash.ready #load { display: none; }
-  /* 巡游: a quieter second button beside 开始 */
-  #splash .go2 { display: none; margin: 14px auto 0; padding: 8px 26px; font-size: 15px; letter-spacing: .5em; text-indent: .5em; color: #eadfc6; cursor: pointer;
-    border: 1px solid rgba(243,220,160,.45); border-radius: 3px; background: rgba(20,8,4,.45); transition: background .2s, color .2s; }
-  #splash .go2:hover { background: rgba(60,30,12,.65); color: #fff1cf; }
-  #splash.ready .go2 { display: table; }
   /* the controls, under the start button: J attack, K heavy first of all */
   #splash .ctl { display: none; margin-top: 22px; font-size: 15px; letter-spacing: .18em; color: #eadfc6; text-shadow: 0 2px 8px #000; }
   #splash.ready .ctl { display: block; }
@@ -191,7 +216,7 @@
 <div class="layer"><div id="card" class="card"></div><div id="subtitle"></div><div id="hint"></div></div>
 <div id="white"></div>
 <div id="fade"></div>
-<div id="splash"><div class="sp"><div class="spt">刺 秦 · 祖 龙</div><div class="sps">平 行 宇 宙 · 秦 未 亡</div><div id="load">载入中…</div><div class="gos"><div class="go">开 始</div><div class="go2">巡 游 · 观 殿</div></div><div class="ctl"><span class="kd"><kbd>J</kbd> 攻击　<kbd>K</kbd> 重击　<kbd>空格</kbd> 翻滚　<kbd>WASD</kbd> 移动</span><span class="kt">左半屏拖动 移动 · 「斩」攻击 · 右下角 技能</span></div></div></div>
+<div id="splash"><div class="sp"><div class="spt">刺 秦 · 祖 龙</div><div class="sps">平 行 宇 宙 · 秦 未 亡</div><div id="load">载入中…</div><div class="go">开 始</div><div class="ctl"><span class="kd"><kbd>J</kbd> 攻击　<kbd>K</kbd> 重击　<kbd>空格</kbd> 翻滚　<kbd>WASD</kbd> 移动</span><span class="kt">左半屏拖动 移动 · 「斩」攻击 · 右下角 技能</span></div></div></div>
 <script type="module" src="./src/qin/main.js"></script>
 </body>
 </html>
