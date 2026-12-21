@@ -200,7 +200,8 @@ export function buildAltar(scene) {
   add(ring(TIERS[1].R + LIP, TIERS[0].R + LIP, TIERS[0].top), snow, { cast: false });
   add(ring(TIERS[2].R + LIP, TIERS[1].R + LIP, TIERS[1].top), snow, { cast: false });
   add(ring(HALL_BASE, TIERS[2].R + LIP, TIERS[2].top), snow, { cast: false });
-  const hb = [[HALL_BASE, 5.85], [HALL_BASE, 6.17], [14.1, 6.17], [14.1, 6.4], [13.6, 6.4], [13.6, HALL_FLOOR], [0.01, HALL_FLOOR]];
+  const hb = [[HALL_BASE, 5.85], [HALL_BASE, 6.17], [14.1, 6.17], [14.1, 6.4], [13.6, 6.4], [13.6, HALL_FLOOR], [10.6, HALL_FLOOR],
+    [10.6, HALL_FLOOR - 0.06], [0.01, HALL_FLOOR - 0.06]];   // (inside the hall it steps down: hall.js lays the gold-brick floor at HALL_FLOOR)
   const hallBase = new THREE.LatheGeometry(hb.map(([r, y]) => new THREE.Vector2(r, y)), 160); hallBase.translate(HC.x, 0, HC.z);
   add(hallBase, stone);
   // the stone sill under the hall's walls and doors (the scan's own is cut away with the snow on the veranda),
