@@ -1467,9 +1467,9 @@ window.__qin = { vidStrike, dragonFoe, get cine() { return cine; }, perf, scene,
 const KN = $('#kills .n'), KC = $('#kills .c');
 const hudText = (el, t) => { if (el.textContent !== t) el.textContent = t; };
 const _sun = new THREE.Vector3(), _lp = new THREE.Vector3(), _lt = new THREE.Vector3();
-// frames are capped at 60 (?fps=120 lifts it): on a 120 Hz laptop screen the game would otherwise render twice as
-// many frames as anyone sees the difference of, and run the fans flat out
-const FPS_CAP = +Q.get('fps') || 60;
+// frames are capped at 30 (?fps=60 / 120 lifts it): uncapped, a 120 Hz laptop screen has the GPU render four times
+// as many frames and runs the fans flat out
+const FPS_CAP = +Q.get('fps') || 30;
 let lastFrameAt = 0;
 function frame(now) {
   requestAnimationFrame(frame);
