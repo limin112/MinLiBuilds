@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>CORE / BREAK · 打碎实践哥</title>
-<meta name="description" content="把球打进圆环底部的门，接住 x3，让几千个球把 3379 块砖清空。">
+<title>CORE / BREAK 圣诞版 · 打碎实践哥</title>
+<meta name="description" content="五关圣诞版打砖块：把球打进圆环底部的门，接住 x3，让上千个球把 3379 块砖拼成的头像清空。">
 <meta name="theme-color" content="#050713">
 <link rel="canonical" href="https://labs.minlibuilds.com/corebreak/">
-<meta property="og:title" content="CORE / BREAK · 打碎实践哥">
-<meta property="og:description" content="把球打进圆环底部的门，接住 x3，让上千个球把 3379 块砖拼成的头像清空。手机可玩。">
+<meta property="og:title" content="CORE / BREAK 圣诞版 · 打碎实践哥">
+<meta property="og:description" content="五关圣诞版：把球打进圆环底部的门，接住 x3，让上千个球把 3379 块砖拼成的头像清空。手机可玩。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://labs.minlibuilds.com/corebreak/">
-<meta property="og:image" content="https://labs.minlibuilds.com/assets/labs/corebreak.jpg">
+<meta property="og:image" content="https://labs.minlibuilds.com/assets/labs/corebreak-xmas.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -24,9 +24,15 @@
     font-family: Verdana, "DejaVu Sans", "PingFang SC", "Noto Sans SC", sans-serif;
     -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-  #bar { position: fixed; left: 0; right: 0; bottom: calc(var(--sab) + 6px); display: flex; justify-content: center; gap: 10px; pointer-events: none; }
+  #bar { position: fixed; left: 0; right: 0; bottom: calc(var(--sab) + 6px); display: flex; justify-content: center; gap: clamp(0px, 1.5vw, 10px); pointer-events: none; }
   button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; touch-action: manipulation; }
-  #bar button { pointer-events: auto; min-width: 60px; height: 44px; padding: 0 10px; font-size: 12px; color: #7d8494; }
+  #pick { position: fixed; left: 50%; bottom: calc(var(--sab) + 56px); transform: translateX(-50%); width: min(320px, 90vw); padding: 6px;
+    background: rgba(5, 16, 28, .97); border: 1.5px solid #9fb4bd; border-radius: 8px; }
+  #pick[hidden] { display: none; }
+  #pick button { display: flex; justify-content: space-between; align-items: center; width: 100%; height: 44px; padding: 0 12px; font-size: 14px; color: #e4eef2; border-radius: 5px; }
+  #pick button[aria-current="true"] { color: #ffca7a; }
+  #pick span:last-child { font-size: 12px; color: #7d8494; font-variant-numeric: tabular-nums; }
+  #bar button { pointer-events: auto; min-width: 58px; height: 44px; padding: 0 10px; font-size: 12px; color: #7d8494; }
   #bar button[aria-pressed="true"] { color: #ffca7a; }
   button:focus-visible { outline: 2px solid #ffb45c; outline-offset: -4px; border-radius: 8px; }
   #end { position: fixed; left: 50%; transform: translate(-50%, -50%); width: min(300px, 78vw); padding: 20px 20px 18px;
@@ -37,6 +43,7 @@
   #end dd { text-align: right; color: #e4eef2; font-variant-numeric: tabular-nums; }
   #end p { font-size: 13px; color: #ffca7a; margin-bottom: 14px; }
   #end p:empty { display: none; }
+  #end #eNext:not([hidden]) + #eAgain { color: #a7adba; background: none; height: 40px; font-size: 14px; }
   #end button { width: 100%; height: 48px; font-size: 16px; color: #1c0f05; background: #ffb45c; border-radius: 6px; }
 </style>
 </head>
@@ -47,7 +54,9 @@
   <button id="bSound" aria-pressed="false">声音 开</button>
   <button id="bAuto" aria-pressed="false">自动</button>
   <button id="bRestart">重来</button>
+  <button id="bStage" aria-expanded="false">选关</button>
 </div>
+<div id="pick" role="dialog" aria-label="选关" hidden></div>
 <div id="end" role="dialog" aria-label="通关成绩" hidden>
   <h1>ALL CLEAR</h1>
   <dl>
@@ -57,6 +66,7 @@
     <dt>最多同屏球数</dt><dd id="ePeak"></dd>
   </dl>
   <p id="eBest"></p>
+  <button id="eNext">下一关</button>
   <button id="eAgain">再来一局</button>
 </div>
 
@@ -66,80 +76,334 @@
 const W = 720, H = 1162, VIEW_H = 1100;
 const CX = 361, CY = 391.5, RING = 290, RING_W = 4;
 const CELL = 8, COLS = 69, ROWS = 59, GX = 85, GY = 115.5;      // 砖块网格左上角
-const BAR = { x0: 317, x1: 405, y0: 602, y1: 611 };             // 打不碎的挡板
-const GATE = 361, GATE_W = 130;                                 // 从外面进的门宽
+const BAR = { x0: 317, x1: 405, y0: 602, y1: 611 };             // 门上方打不碎的挡条
+const GATE = 361, POST = [0, 0];                                // 门的中心和两根门柱，宽度每关不同
 const EXIT_W = 27;                                              // 从里面出的缝宽（原片的门宽），两侧是只进不出的活门
-const ASSIST = 40;                                              // 瞄准辅助：差一点点进门的球，出手时掰正
-const POST = [GATE - GATE_W / 2, GATE + GATE_W / 2], POST_Y0 = 673, POST_Y1 = 692;
+let GATE_W, ASSIST, SPEED, POST_Y0, POST_Y1;                    // 每关的难度，见 STAGES 和 applyStage
 const PAD_Y = 969, PAD_H = 13, PAD_W = 92, PAD_WIDE = 156;
 const TOP = 76, FLOOR = 1015;
-const R = 4.5, R_DRAW = 3.9, SPEED = 400, SLOW = 0.6, DROP_V = 150;
+const R = 4.5, R_DRAW = 3.9, SLOW = 0.6, DROP_V = 150;
 const T_WIDE = 5, T_SLOW = 4, TRAIL = 42, DT = 1 / 120;
 const MAX = 3000;
 const BG = '#050713';
-// 头像砖块：每个字符一块砖，. 是头像外的底色（蓝到青渐变）
-const ART_COLORS = { k: '#2b3148', s: '#f4c498', d: '#d69868', w: '#ffffff', g: '#cbd2e0', m: '#e07066', n: '#602a2c', b: '#804a28', r: '#e23e34', y: '#fad248' };
-const ART = [
-  '...............................................kk....................',
-  '.........................................kk....kkk...................',
-  '.................................k......kkk...kkkk...................',
-  '................................kk.....kkkk..kkkkkk..................',
-  '..............................kkkk..kkkkkkk.kkkkkkk..................',
-  '............................kkkkkkkkkkkkkkkkkkkkkkkk.................',
-  '.........................kkkkkkkkkkkkkkkkkkkkkkkkkkk..k..............',
-  '......................kkkkkkkkkkkkkkkkkkkkkkkkkkkkkk..kk.............',
-  '....................kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.kk.............',
-  '...................kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.............',
-  '...............kk.kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.............',
-  '...............k.kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.............',
-  '...............kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.............',
-  '..............kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk............',
-  '..............kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk............',
-  '..............kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.............',
-  '............kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.k...........',
-  '...........kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk...........',
-  '............kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk...........',
-  '............kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk............',
-  '...........kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk............',
-  '...........kkkkkkkkkkkkkkkkssssssssssssskkkssssssskkkkkk.............',
-  '..........kkkkkkkkkkkkkkkssssssssssssssssssssssssskkkkkk.............',
-  '..........kkkkkkkkkkkkkkssssssssssssssssssssssssssskkk...............',
-  '..........kkkkkkkkkkkkkkssssssssssssssssssssssssssskk................',
-  '..........kkkkkkkkkkkkkkssssssssssssssssssssssssssskk................',
-  '...........kkkkkkkkkkkkkssssssssssssssssssssssssssskkk...............',
-  '..........kkkkkkkkkkkkkksssssssssssssssssssssssssssskk...............',
-  '..........kkkkkkkkkkkkkksssssssssssssssssssssssssssskk...............',
-  '..........kkkkkkkkkkkkkkkssssssssssssssssssssssssssskk...............',
-  '..........kkkkkkkkkkkkkkksssskksssssssssssssssssssssk................',
-  '...........kkkkkkkkkkkkkssssssskkssssssssssssssskkssk................',
-  '...........kkkkkkkkkkkksssssssssskksssssssssssskssssk................',
-  '...........kkkkkkkkkkksssssskkkkkkkkkkssssssskkkkkkkkk...............',
-  '...........kkkkkkkkkkkssskkkksssssssskkkssskkkssssskkkkk.............',
-  '............kkkkkkkkkkkkkkkksskkkkkssdskkkkkkskkkksskkkk.............',
-  '............kkssskkkkkkkkkksskkkkwwksssskkkkskkkwwskkkkk.............',
-  '.............ssssskkkksssskskgwkkwwwsssskskkskkkwwkkwwk..............',
-  '............ksddksskkssssskskwbkbwwwssskksskskkbwwskwwk..............',
-  '............ksdsskskkssssskkswkbkwwwssskssskkwwwwwskwwk..............',
-  '............ksdskdskkksssssksswwwwwsssskssskkswwssskwwk..............',
-  '............ksssbskskksssssksssssssssskkssskksssssskwk...............',
-  '.............ksssssskkssssskkssssssssskssssskkssssskwk...............',
-  '.............kssdssskssssssskksssssskksssssskkkkkkkkk................',
-  '..............kksddskssssssssskkkkkksssssssskssssskk.................',
-  '...............ksssskssssssssssssssssssssssksssssssk.................',
-  '.................kssksssssskkkkssssssssssssssssssskk.................',
-  '..................kkkkssssskgwwwwwwwwwkksskwwkgkssk..................',
-  '...................kkkssssskggwwwwwwwwwwwwwwwwgkssk..................',
-  '...................kkkssssssknkkwwwwwwwwwwwwwkksssk..................',
-  '....................kkksssssknkmmmmmmmmmkknnnnnssk...................',
-  '......................ksssssskmmmmmmmmmmmmnnnnsssk...................',
-  '....................kkkkssssssmmmmmmmmmmmmmgkkssk....................',
-  '.................kkkkrkkksssssskmmmmmmmmmmkkgsssk....................',
-  '.............kkkkrrrrrkskksssssskwwwwwwwwwwwsssk.....................',
-  '...........kkkrrrrrrrkkssdkksssssskwwwwwwwssssk......................',
-  '.........kkmrrmrrrkkksksssdkksssssssssssssssskk......................',
-  '.........krrmmrrkkyyyykssssdkkkssssssssssssssk.......................',
-  '........kmrrkrrkyyyyysksssssdkkkksssssssssssk........................',
+// 头像砖块：每个字符一块砖，. 是头像外的底色（back 从上到下渐变）
+const COLORS = { k: '#2b3148', s: '#f4c498', d: '#d69868', w: '#ffffff', g: '#cbd2e0', m: '#e07066', n: '#602a2c', b: '#804a28', r: '#e23e34', y: '#fad248', G: '#35a862', H: '#1f7a48', R: '#a9232f', o: '#b57a42', O: '#7c4c28', i: '#bfe3f5', B: '#4aa3ff', p: '#fff0b8', q: '#f0d58a' };
+// 难度：gate 从外面进的门宽；assist 瞄准辅助，差这么多以内的球出手时掰正；speed 球速
+// 机关：balls 彩球 [x, y, 半径]；cane 左右移动的拐杖糖；wind 风雪强度；door 门的开、关秒数
+const STAGES = [
+  { name: '圣诞帽', hint: '把球打进圆环底部的门', gate: 130, assist: 40, speed: 400, back: [[46, 120, 196], [90, 190, 208]], art: [
+    '.....................................................................',
+    '..................................rrrrrr.............................',
+    '.............................rrrrrrrrrrrrrrrr........................',
+    '...........................rrrrrrrrrrrrrrrrrrrr......................',
+    '.................w.......rrrrrrrrrrrrrrrrrrrrrrrr....................',
+    '.......................rrrrrrrrrrRRRRRrrrrrrrrrrrr...................',
+    '......................rrrrrrrrrRRRRrrrrrrrrrrrrrrrr..................',
+    '.....................rrrrrrrRRRRrrrrrrrrrrrrrrRrrrrrr................',
+    '............w.......rrrrrrrRRRrrrrrrrrrrrrrrrrRRRrrrr................',
+    '...................rrrrrrRRRrrrrrrrrrrrrrrrrrrrRRRrrrr...............',
+    '..................rrrrrrRRrrrrrrrrrrrrrrrrrrrrrrRRRrrrr..............',
+    '.................rrrrrRRRrrrrrrrrrrrrrrrrrrrrrrrrRRRrrrr....w........',
+    '.................rrrrRRrrrrrrrrrrrrrrrrrrrrrrrrrrrRRrrrr.............',
+    '................rrrrRRrrrrrrrrrrrrrrrrrrrrrrrrrrrrrRRrrrr............',
+    '................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrRRRrrr............',
+    '...............rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrRRrrrr...........',
+    '...............rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrRRrrr...........',
+    '...............rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrRRrrrr..........',
+    '......w.......rrrrrrrrrrrrrwwwwwwwwwwwwwwwwwwwwwrrrrrRRrrrr..........',
+    '..............rrrrrrrrwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwrRRrrr..........',
+    '..............rrrrrwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwRrrr..........',
+    '..............rrwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwrrr..........',
+    '.............wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwrrrr.........',
+    '............wwwwwwwwwwwwwwwwwwwgggggggggggggwwwwwwwwwwwwrrrw.........',
+    '...........wwwwwwwwwwwwwwggggggggkkkkkkkkkggggggggwwwww.wwwww........',
+    '...........wwwwwwwwwwgggggkkkkkskkskkkkkkkkkkkkkkkgggw..wwwwww.......',
+    '...........wwwwwwwggggkkkkssssssssssssskkssssssskkkkk..wwwwwww...w...',
+    '............wwwggggkkkkksssssssssssssssssssssssskkkk...wwwgggw.......',
+    '...........kkwggkkkkkkkksssssssssssssssssssssssskkk.....wwgggw.......',
+    '...........kkkkkkkkkkkkksssssssssssssssssssssssskk......wwggg........',
+    '............kkkkkkkkkkkkssssssssssssssssssssssssskk.......w..........',
+    '............kkkkkkkkkkkkssssssssssssssssssssssssskk..................',
+    '..........w.kkkkkkkkkkkkssssssssssssssssssssssssskk..................',
+    '............kkkkkkkkkkkkkssssssssssssdssssssssssskk..................',
+    '............kkkkkkkkkkkkkssskkkssssssssssssssssksk...................',
+    '............kkkkkkkkkkkkssssssskksssssssssssskkssk...................',
+    '............kkkkkkkkkkkssssssssskkkssssssssskksssk.............w.....',
+    '.............kkkkkkkkksssskkkkkkkkkkkkkssskkkkkkkkkkk................',
+    '.............kkkkkkkkkskkkkksskkkkssdkkkskksskksskkkk................',
+    '.............kksskkkkkkkkkksskkkwwkssskkkkdkkwwkskkkk................',
+    '..............kssskkkkkssskskwkkkwwssskkkkskkkwwkwwk.................',
+    '.....w.......ksddsskkksssskswkkbkwwsssksskskkwwwkwwk.................',
+    '.............ksssssskksssskswwbkwwwsssksskkwwwwskwwk.................',
+    '.............ksssdkskksssskksswwwsssskssskkssssskwwk.................',
+    '..............kssssskksssssksssssssssksssskssssskwk..................',
+    '..............kssssskkssssskkssssssskssssskkkssskkk.......w..........',
+    '...............ksddssssssssskkkkkkkksssssskskkkkk....................',
+    '................ksssssssssssssssssssssssssssssssk....................',
+    '.................kssskssssskksssssssssssssssssssk....................',
+    '..................kkkksssssggwwwkkwsssssssskkkssk....................',
+    '............w......kkkssssskgwwwwwwwwwwwwwwwkssk.....................',
+    '............w.......kkksssskkkkwwwwwwwwwwwkkkssk.....................',
+    '.....................kkssssskkmmmmmmmmmknnnnsssk.....................',
+    '......................kssssssmmmmmmmmmmmkknkssk......................',
+    '...................kkkkkssssssmmmmmmmmmmmkksssk.........w............',
+    '................kkkrrrkdksssssskwwmmmmwwwwsssk.......................',
+    '.............kkkrrrrrrksskksssssswwwwwwwwsssk........................',
+    '...........kkrrrrrrkkkksssdksssssssksssssssk.........................',
+    '..........krrrrrrkkyyykssssdkksssssssssssssk.........................',
+  ] },
+  { name: '圣诞树', hint: '小心两颗彩球，会把球弹开', gate: 100, assist: 30, speed: 410, balls: [[232, 806, 20], [490, 806, 20]], back: [[176, 44, 58], [214, 92, 84]], art: [
+    '..................................y..................................',
+    '..................................y..................................',
+    '................................yyyyy................................',
+    '.................................yyy.................................',
+    '.................................yyy.................................',
+    '................................yyGyy................................',
+    '...............................GGGGGGG...............................',
+    '..............................GGGGGGGGG..............................',
+    '.............................GGGGGGGGGGG.............................',
+    '.............................GGGGGGGGGGG.........ii..................',
+    '.................i..........GGGGGwwwGGGGG............................',
+    '...........................GGGGGGwwwGGGGGG...........................',
+    '...........................HHHHHHHwHHHHHHH...........................',
+    '..........................HHHHHHHHHHHHHHHHH..........................',
+    '...........................GGGGGGGGGGGGGGG...........................',
+    '..........................GGGGGGGGGGGGGGGGG..........................',
+    '.........................GGGGGGGGGGGGGGGGGGG.........................',
+    '........................GGGGGBBGGGGGGrrrGGGGG........................',
+    '.......................GGGGGBBBGGGGGGrrrGGGGGy.........i.............',
+    '.......................GyGGGGBBGGGGGGGGGGGyyyG.......................',
+    '......................HHHyyyHHHHHHHHHHyyyyHHHHH......................',
+    '.....................HHHHHHHHyyyyyyyyyHHHHHHHHHH.....................',
+    '........................GGGGGGGGGGGGGGGGGGGGG........................',
+    '.......................GGGGGGGGGGGGGGGGGGGyyGG.......................',
+    '.....................GGGGGGrrGGGGGGGGGGGGyyyGGGG.....................',
+    '....................GGGGGGGrrGGGGGBBGGGGGGyGGGGGG....................',
+    '...................GGGGGGGGrrGGGGGBBGGGGGGGGGGGyyyk..................',
+    '..................GGGGGGGGGGGGGGGGGGGGGGGGyyyyrGGGGk.................',
+    '..................HHHywwyyyyyyyyyyyyyyyyyyHHHrrrHHHk.................',
+    '.................HHHHHwwHHHHHHHHHHHHHHHHHHHHHrrrHHHH........i........',
+    '.................HkkkkkkkkkkkHHHHHHHHHHkkHHHHHkkkkkH.................',
+    '........i........kkkkkkkkkkksssssssssssssssssskkkk...................',
+    '.................kkkkkkkkkkssssssssssssssssssskkk....................',
+    '.................kkkkkkkkkkssssssssssssssssssssk....i................',
+    '.................kkkkkkkkkksssssssssssssssssssskk....................',
+    '.................kkkkkkkkkksssssssssssssssssssskk....................',
+    '.................kkkkkkkkkkkssssssssssssssssssskk....................',
+    '.................kkkkkkkkkkksssksssssssssssssssk.....................',
+    '.................kkkkkkkkkkssssssksssssssssskksk.....................',
+    '.................kkkkkkkkkssssskkskkssssssskkkkk.....................',
+    '...........i......kkkkkkksskkkkkkksskkksskkkksskkk......ii...........',
+    '..................kkkkkkkkkkkkskkkkksskkkkskkkskkk...................',
+    '...................ssskkkkkskkkwkkwwsskkkkkkkwskwk...................',
+    '..................ksdsskksssskwkkbwwssksskwkwwswwk...................',
+    '..................ksssskksssskswwwwwssksskswwwswwk...................',
+    '..................ksssdsksssskssssssssksskssssswk....................',
+    '...................kssssksssskksssssskssssksssskk....................',
+    '....................ssdssssssskkkkkkkssssskkkkkk.....................',
+    '.....................sssssssssssssssssssssssssk......................',
+    '.........i............kkkssssskkwsssssssssssssk......................',
+    '.........i.............kkkssskgwwwwwwwwwwwwgksk......................',
+    '........................kkssssknkwwwwwwwwwkkssk............i.........',
+    '.........................ksssskmmmmmmmmknnnksk.......................',
+    '.........................kkssssmmmmmmmmmkkkssk.......................',
+    '.....................kkkrkkksssskmmmmmmmdgssk........................',
+    '..................kkkrrrrksdkssssswwwwwwwssk.........................',
+    '................kkrrrrrkkkssdkkssssssssssssk.........................',
+    '................krmrrkkyyksssdkkksssssssssk..........................',
+    '...............krrkrkyyyykssssskkkksssssskk..........................',
+  ] },
+  { name: '红鼻子驯鹿', hint: '拐杖糖来回移动，趁空当打进去', gate: 86, assist: 24, speed: 425, cane: { y: 770, w: 120, reach: 120, period: 5.2 }, back: [[38, 122, 110], [110, 196, 160]], art: [
+    '.....................................................................',
+    '......................O.......................O......................',
+    '.....................OoO..OO.............OO..OoO.....................',
+    '.....................OoO.OoO.....ww......OoO.ooO.....................',
+    '.....................OooOoO...............OoOooO.....................',
+    '......................oooO.................Oooo......................',
+    '................OO....ooO...................Ooo....OO................',
+    '...............OooO...ooO...................Ooo...Ooo................',
+    '................OoooO.OoO...................OoO.OooOO................',
+    '..................OoooOoO.........w.........ooOoooO..................',
+    '....................Ooooo...................ooooO....................',
+    '......................Ooo..................OooO......................',
+    '.......................ooO.................OoO.......................',
+    '.......................Ooo.................ooO.......................',
+    '........................ooO...............Ook........................',
+    '.............w..........OoO............kk.Okkk.......................',
+    '........................Ooo......k....kkk.kkkkk.........w............',
+    '.........................ooO...kkk.kkkkkkkkkkkk......................',
+    '.........................OoO.kkkkkkkkkkkkkkkkkkk.....................',
+    '.........................kkkkkkkkkkkkkkkkkkkkkkk.k...................',
+    '........................kkkkkkkkkkkkkkkkkkkkkkkk.k...................',
+    '....................k.kkkkkkkkkkkkkkkkkkkkkkkkkkkkk..................',
+    '....................k.kkkkkkkkkkkkkkkkkkkkkkkkkkkkk..................',
+    '...................kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk..................',
+    '...................kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk..................',
+    '...................kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.........w........',
+    '........w.........kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk........w........',
+    '........w........kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.................',
+    '.................kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.................',
+    '.................kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk..................',
+    '................kkkkkkkkkkkkkssssssssssssssssskkkkk..................',
+    '................kkkkkkkkkkkssssssssssssssssssskkkk...................',
+    '................kkkkkkkkkkksssssssssssssssssssskk....................',
+    '................kkkkkkkkkkksssssssssssssssssssskk....................',
+    '................kkkkkkkkkkksssssssssssssssssssskk....................',
+    '................kkkkkkkkkkksssssssssssssssssssskk....................',
+    '................kkkkkkkkkkksssssssssssssssssssskk.......w............',
+    '............w...kkkkkkkkkkkssssskssssssssssssksk.....................',
+    '.................kkkkkkkkkssssssskksssssssskkssk.....................',
+    '.................kkkkkkkkssskkkkkkkkkkksskkkkkkkkk...................',
+    '.................kkkkkkkkkkkkkskkkkssskkkkssksskkkk..................',
+    '..................ksskkkkkkkkskkkwwksskkkkskwwskkk...................',
+    '..................kssskkkssskswkkkwwssksskkkkwswwk...................',
+    '..................ssssskkssskswkbwwwsskrrrwkwwswwk...................',
+    '..................sssdskksssskswwwwssswwrrRwwsswwk...................',
+    '..................ksssskkssssksssssssrrwrrrRssswk....................',
+    '...................sssssksssskkssssskrrrrrrRkskkk...........w........',
+    '.......ww..........kssdsssssssskkkkkssrrrrRsssk......................',
+    '....................ksssksssssssssssssRrrRRsssk......................',
+    '......................kkkssssggwwdwsssssRRsgksk......................',
+    '.......................kksssskgwwwwwwwwwwwwgssk......................',
+    '.......................kksssssnkkkwwwwwkkknkssk......................',
+    '.........................ksssskmmmmmmmmmnnnssk.......................',
+    '........................kkkssssmmmmmmmmmmkkssk.......................',
+    '....................kkkrrkkksssskkmmmmmwwgssk........................',
+    '.................kkrrrrrrksdkssssswwwwwwwssk.........................',
+    '................krrmrrkkykssdkkssssssssssss..........................',
+    '...............krrrrkkyyyksssdkkksssssdsssk..........................',
+    '..............krrkrkyyyyssssssdkkkkssssskkk..........................',
+  ] },
+  { name: '圣诞老人', hint: '起风雪了，球会被吹偏', gate: 74, assist: 18, speed: 435, wind: 420, back: [[30, 110, 72], [72, 170, 110]], art: [
+    '.....................................................................',
+    '.....................................................................',
+    '................................rrrrrrrrrr...........................',
+    '..................w..........rrrrrrrrrrrrrrrr........................',
+    '..........................rrrrrrrrrrrrrrrrrrrrr......................',
+    '.........................rrrrrrrrrrRRrrrrrrrrrrr.....................',
+    '.......................rrrrrrrrrRRRRRrrrrrrrrrrrrr...................',
+    '......................rrrrrrrRRRRrrrrrrrrrrrrrrrrrr..................',
+    '...........ww........rrrrrrRRRrrrrrrrrrrrrrrrRRrrrrr.................',
+    '....................rrrrrrRRrrrrrrrrrrrrrrrrrrRRRrrrr................',
+    '...................rrrrrRRRrrrrrrrrrrrrrrrrrrrrRRRrrrr...............',
+    '..................rrrrrRRrrrrrrrrrrrrrrrrrrrrrrrRRrrrr...............',
+    '..................rrrrRRrrrrrrrrrrrrrrrrrrrrrrrrrRRrrrr..............',
+    '.................rrrrRRrrrrrrrrrrrrrrrrrrrrrrrrrrrRRrrrr.............',
+    '.................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrRRRrrr.............',
+    '................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrRRrrr.............',
+    '................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrRRRrrr............',
+    '...............rrrrrrrrrrrrrrrrrrrrwwwwrrrrrrrrrrrrrRRrrr............',
+    '...............rrrrrrrrrrrwwwwwwwwwwwwwwwwwwwwwwrrrrRRrrr............',
+    '...............rrrrrrrwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwRRrrr...........',
+    '......w........rrrwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwRrrr...........',
+    '...............rwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwrrrr...........',
+    '.............wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwrrrr...........',
+    '.............wwwwwwwwwwwwwwwgggggggggggggggggggwwwwwww.rwww..........',
+    '............wwwwwwwwwwwgggggkkkkkkkkkkkkkkkkgkgggggww..wwwww.........',
+    '............wwwwwwwwggggkkkssssssssssskkksssssskkkkk..wwwwwww........',
+    '............wwwwwgggkkkkksssssssssssssssssssssskkkk...wwwggww........',
+    '............kkwggkkkkkkkksssssssssssssssssssssskkk....wwwgggw........',
+    '............kkkkkkkkkkkkksssssssssssssssssssssskk......wwggg.........',
+    '.............kkkkkkkkkkkkssssssssssssssssssssssskk......ww...........',
+    '.............kkkkkkkkkkkkssssssssssssssssssssssskk...................',
+    '.............kkkkkkkkkkkkssssssssssssssssssssssskk...................',
+    '.............kkkkkkkkkkkkssssssssssssssssssssssskk...................',
+    '.............kkkkkkkkkkkkssskkksssssssssssssssksk....................',
+    '.............kkkkkkkkkkkssssssskkssssssssssskkssk...............w....',
+    '.............kkkkkkkkkksssssskkkkkksssssssskkkkkk....................',
+    '..............kkkkkkkkksskkkkkkksskkkkssskkkkssskkkk.................',
+    '..............kkkkkkkkkkkkkkskkkkkssskkkkkskkksskkkk.................',
+    '..............kksskkkkkkkkkskkkkwwkssskkkkkkkwkskkk..................',
+    '...............sssskkksssskskwkkwwwssskskkkkkwwkwwk..................',
+    '..............ksdssskksssskkwwbbwwwsskkskkwbwwwkwwk..................',
+    '..............ksssdskkssssskswwwwwssskssskswwwskwwk..................',
+    '...............sssskwkssssskssssssssskssskksssskww...................',
+    '.....w.........ksssswwksssskksssssssksssskksssskwww........w.........',
+    '................ssddwwwssssskkssskkkkssssskkkkkkwww..................',
+    '.................ssdwwwssswwwwwwwwwwwsssswwwwwwwwww..................',
+    '..................ksswwwwwwwwwwwwwwwwwwwwwwwwwwwwww..................',
+    '...................kkwwwwwwwwwwwwwwwwwwwwwwwwwwwwww..................',
+    '....................kwwwwwwwwwwwwwwgggwwwwwwwwwwwww..................',
+    '.....................wwwwwwggggggggwwwwwwwkksskwgww..................',
+    '.....................wwgwwwskkmmmmmmmmmknnnksskwgww..................',
+    '.....................wwggwwssmmmmmmmmmmmkkksskwggww............w.....',
+    '...................kkkwwgwwwsskmmmmmmmmmkgksskwgwww..................',
+    '...........w....kkkrrrwwgwwwwsskwwwwwwwwwksskwwgwww..................',
+    '.............kkkrrrrrrwwgwwwwwwsswwwwwwwssswwwwgww...................',
+    '............krrrmrrkkyswwgwwwwwwwwwwwwwwwwwwwwggww...................',
+    '...........krrmrrkkyyykwwggwwwwwwwwwwwwwwwwwwwgwww...................',
+    '...........krrkrkyyyyykswwgwwwwwwwwwwwwwwwwwwgwww....................',
+    '..........krrrkkkyyyyykswwwgwwwwwwwwwwwwwwwwggww.....................',
+  ] },
+  { name: '平安夜', hint: '门会开会关，看准时机', gate: 64, assist: 12, speed: 450, balls: [[262, 800, 17], [460, 800, 17]], door: { open: 3.2, shut: 1.6 }, back: [[38, 36, 104], [86, 64, 150]], art: [
+    '...................ppppppppppppppppppppppppppppppppqq................',
+    '..................pppppppppppppppppppppppppppppppppppq...............',
+    '.................pppppppppppppppppppppppppppppppppppppq..............',
+    '................pppppppppppppppppppppppppppppppppppppppqq............',
+    '...............pppppppppppppppppppppppppppppppppppppppppqq...........',
+    '..............pppppppppppppppppppppppppppppppppppppppppppq...........',
+    '.............ppppppppppppppppppppppppppppppwwwwpppppppppppq..........',
+    '............pppppppppppppppppppppppppppwwwwwwwwwppppppppppqq.........',
+    '............pppppppppppppppppppwwwwppppwwwwwwwwwwppppppppppqq........',
+    '...........pppppppppppppppppwwwwwwwppppkkkppkkkwwwppppppppppq........',
+    '..........pppppppppppppppwwwwwwwwkppkkkkkkpkkkkwwwppppppppppqq.......',
+    '..........ppppppppppppwwwwwwwwkkkkkkkkkkkkkkkkkkwwwppppppppppqq......',
+    '.........pppppppppppppwwwwwkkkkkkkkkkkkkkkkkkkkkkwwpkppppppppqq......',
+    '........wpppppppppppppwkkkkkkkkkBBkkkkkkkkkkkkkkkkkpkkppqqppppqq.....',
+    '.........ppppppppppppkkkkkkkkkkBBBkkkkkrrrkkkkkkkkkpkkpqqqqpppqq.....',
+    '........ppppppppppppkkkkkkkkkkkBBBBGGkkrrrkkkkkkkkkkkkpqqqqpppqq.....',
+    '........pppppppppkwwkkkyyykkkGGBBBkkkkkrrrGkkkkkkkkkkkppqqqppppqq....',
+    '........pppppppppwwwkkkyyyyGkkkkkkkkkkkkkkkkGGkyyykkkkpppppppppqq....',
+    '........ppppppppwwwkkkkyyykkkkkkkkkkkkkkkkkkkkkyyykkkkpppppppppqq....',
+    '.......pppppppppkkkkkkGkkkkkkkkkkkkkkkkkkkkkkkkyyyGkkkpppppppppqq....',
+    '.......pppppppppkkkkGGkkkkkkkkkkkkkkkkkkkkkkkkkkkkkGGkpppppppppqqq...',
+    '.......pppppppkkrrrGkkkkkkkkkkkkkkkkkBBBkkkkkkkkkkkkkGGkppppppppqq...',
+    '.......ppppppkkkrrrkkkkkkkkkkyyykkkkkBBBkkkkkrrkkkkkkkkkppppppppqq...',
+    '.......pppppppkkrrrkkkkkkkkkkyyykGGGGBBBGGGGrrrrkkkkkkkpppppppppqq...',
+    '.......pppppppkGkkkkkkkkkkkkGyyykkkkkkkkkkkkrrrrkkkkkkkpppppppppqw...',
+    '.......ppppppkGkkkkkkkrrrkGGGkkssskskkskkkkskrrsGGGGkkppppppppppqw...',
+    '...yy..ppppppGkkkkkkkrrrrGksssssssssssssssssssssskkkGGppppppppppqq...',
+    '.......ppppqqkkkkkkkkrrrksssssssssssssssssssssssskkkkppppppppppqqq...',
+    '.......ppppqkkkkkkkkGkkkksssssssssssssssssssssssskkppppppppppppqqq...',
+    '.......ppppqkkkkBBGkkkkkksssssssssssssssssssssssskkkpppppppqqppqqq...',
+    '........pppqqkkBBBkkkkkkkssssssssssssssssssssssssskkpppppqqqqqpqq....',
+    '........ppppqkkBBBkkkkkkkssssssssssssssssssssssssskkpppppqqqqqqqq....',
+    '........pppppkGkkkkkkkkkkssssssssssssssssssssssssskkpppppqqqqqqqq....',
+    '........qppppGkkkkkkkkkkkksssssssssssssssssssssssskkpppppqqqqqqqq....',
+    '.......wqppppkkkkkkkkkkkksssskkkksssssssssssssskkskpppppppqqqqqq.....',
+    '.........qpppkkkkkkkkkkkkssssssssksssssssssssskssskppppppppppqqq.....',
+    '.........qpppkkkkkkkkkkksssssskkkkkkkssssssskkkkkkkppppppppppqqq.....',
+    '..........qpppkkkkkkkkkssskkkkkskssskkkksskkkkkssskkkkppppppqqq......',
+    '..........qpppkkkkkkkkkkkkkksskkkkksssskkkkkskkksskkkkppppppqqq......',
+    '...........qppkkssskkkkkkkkkskkkkwwkssskkkkskkwwkskkkppppppqqq.......',
+    '..yy.......qpppksssskkksssskskkkkkwwsssksskskkkwwkwwkpppppqqq....y...',
+    '...y........qpksddkskkksssskswkkbwwwsssksskkkkwwwkwwkppppqqqq....y...',
+    '.............qksssskskkssssksswwwwwwsskksskkwwwwskwwkppppqqq.........',
+    '..............ksssdoskksssskkssswssssskssskkssssskwkkpppqqq..........',
+    '...............kssssskksssssksssssssssksssskksssskwkpppqqqq..........',
+    '...............kssdsskkssssskksssssskkssssskkkkkkkkkppqqqq...........',
+    '........ww......kssdsssssssssskkkkkkkssssssksskkkkppqqqqq............',
+    '.................kssssksssssssssssssssssssssssssskpqqqq..............',
+    '..................kksskssssskkksssssssssssssssssskqqqq...............',
+    '....................kkksssssggwwwwwwwwwwswwwwgksskqqq................',
+    '....................kkkssssskgwwwwwwwwwwwwwwwksskqq..................',
+    '......y..............kkksssssnnkkkwwwwwwkkkkkkssk.............y......',
+    '.....yy................kssssskmmmmmmmmmmknnnnsssk.............yy.....',
+    '.......................kksssssmmmmmmmmmmmmkkkssk.....................',
+    '...................kkkkkksssssskmmmmmmmmmmkgssk......................',
+    '................kkkrrrrkskkssssskwwwwwwwwwwsssk......................',
+    '.............kkkrrrrrrkkssdksssssskwwwwwwssssk.......................',
+    '............krrrmrrkkkyksssdkkssssssssssssssk........................',
+    '...........krrmrrrkyyyykssssdkkkssssssdssssk.........................',
+  ] },
 ];
+let stage = 0;
+function applyStage() {
+  const d = STAGES[stage];
+  GATE_W = d.gate; ASSIST = d.assist; SPEED = d.speed;
+  POST[0] = GATE - d.gate / 2; POST[1] = GATE + d.gate / 2;
+  POST_Y0 = CY + Math.sqrt(RING * RING - d.gate * d.gate / 4) - 1; POST_Y1 = POST_Y0 + 19;
+}
 const KINDS = {
   W:  { line: '#ffd596', fill: '#1d1410' },
   S:  { line: '#c3cdf2', fill: '#0b1330' },
@@ -161,6 +425,7 @@ let mode = 'serve';            // serve 等发球 / play / clear
 let clearT = 0, paused = false, auto = false, serveT = 0;
 
 function reset() {
+  applyStage();
   total = 0;
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
     const i = c - 34, j = r - 34, on = i * i + j * j <= 1176 ? 1 : 0;
@@ -168,8 +433,8 @@ function reset() {
   }
   n = 0; drops = []; sparks = [];
   padX = target = 360; padW = PAD_W;
-  cleared = hits = misses = time = 0; peak = 1;
-  wide = slow = msgT = dropWait = dropCount = clearT = 0;
+  cleared = hits = misses = time = clock = 0; peak = 1;
+  songAt = 0; wide = slow = msgT = dropWait = dropCount = clearT = 0;
   document.getElementById('end').hidden = true;
   setPaused(false);
   paintBricks();
@@ -210,7 +475,7 @@ function breakBrick(k) {
   bricks[k] = 0; cleared++;
   const c = k % COLS, r = (k / COLS) | 0, x = GX + c * CELL, y = GY + r * CELL;
   eraseBrick(c, r);
-  tone('brick', (c * 5 + r * 3) % 9);
+  tone('brick');
   if (sparks.length < 160) sparks.push({ x, y, t: 0.12 });
   // 前几个道具按视频里的顺序给，之后随机
   const first = dropCount < 3;
@@ -219,13 +484,44 @@ function breakBrick(k) {
     drops.push({ x: x + 4, y: y + 4, kind });
     dropCount++; dropWait = 0.9;
   }
-  if (cleared === total) { mode = 'clear'; clearT = 0; }
+  if (cleared === total) { mode = 'clear'; clearT = 0; jingle(); }
 }
 function pickKind() { const r = Math.random(); return r < .38 ? 'x3' : r < .76 ? 'W' : 'S'; }
+
+/* ---------- 圣诞机关：都只影响圆环外面的球 ---------- */
+let snowX = 0, clock = 0;                 // 本关走过的时间，机关按它运动
+const caneX = () => GATE + Math.sin(clock * 2 * Math.PI / STAGES[stage].cane.period) * STAGES[stage].cane.reach;
+const gust = () => STAGES[stage].wind ? Math.sin(clock * .9) * (.55 + .45 * Math.sin(clock * .37 + 1)) : 0;
+function doorPhase() {         // 0 关着，0~1 快关了（闪烁提醒），1 开着
+  const d = STAGES[stage].door; if (!d) return 1;
+  const left = d.open - clock % (d.open + d.shut);
+  return left <= 0 ? 0 : left < .7 ? left / .7 : 1;
+}
+function bumpCircle(i, x, y, r) {
+  const qx = bx[i] - x, qy = by[i] - y, lim = r + R, d2 = qx * qx + qy * qy;
+  if (d2 >= lim * lim || !d2) return;
+  const d = Math.sqrt(d2), nx = qx / d, ny = qy / d, vn = vx[i] * nx + vy[i] * ny;
+  bx[i] = x + nx * lim; by[i] = y + ny * lim;
+  if (vn < 0) { vx[i] -= 2 * vn * nx; vy[i] -= 2 * vn * ny; bounced(i); jitter(i); tone('bell'); }
+}
+function hazards(i, dt) {
+  const d = STAGES[stage];
+  if (by[i] < 700 || by[i] > PAD_Y) return;
+  if (d.balls) for (const b of d.balls) bumpCircle(i, b[0], b[1], b[2]);
+  if (d.cane && Math.abs(by[i] - d.cane.y) < 16) {
+    const c = caneX(), h = d.cane.w / 2 - 6;
+    bumpCircle(i, Math.max(c - h, Math.min(c + h, bx[i])), d.cane.y, 6);
+  }
+  if (d.wind) {                // 只改方向不改球速，也不会吹成水平
+    const x = vx[i] + gust() * d.wind * dt, k = SPEED / Math.hypot(x, vy[i]);
+    if (Math.abs(vy[i] * k) > SPEED * .4) { vx[i] = x * k; vy[i] *= k; }
+  }
+}
 
 /* ---------- 一步物理 ---------- */
 function step(dt) {
   if (mode !== 'clear') time += mode === 'play' ? dt : 0;
+  clock += dt; snowX += gust() * 300 * dt;
   if (wide > 0) wide -= dt;
   if (slow > 0) slow -= dt;
   if (msgT > 0) msgT -= dt;
@@ -239,6 +535,7 @@ function step(dt) {
   if (mode === 'serve') { serveT += dt; if (auto && serveT > .6) launch(); }
 
   const k = dt * (slow > 0 ? SLOW : 1);
+  shut = doorPhase() === 0;
   for (let i = n - 1; i >= 0; i--) moveBall(i, k, half);
   if (n === 0 && mode === 'play') { misses++; say('MISS'); tone('miss'); serve(); }
   if (n > peak) peak = n;
@@ -253,6 +550,7 @@ function step(dt) {
   for (let i = sparks.length - 1; i >= 0; i--) if ((sparks[i].t -= dt) <= 0) sparks.splice(i, 1);
   if (mode === 'clear') { clearT += dt; if (clearT > 1.8 && document.getElementById('end').hidden) showEnd(); }
 }
+let shut = false;
 function moveBall(i, dt, half) {
   // 横向、纵向分开走，撞到砖就按那个方向弹回
   let x = bx[i] + vx[i] * dt, y = by[i];
@@ -272,7 +570,7 @@ function moveBall(i, dt, half) {
 
   // 圆环（底部留门）
   const dx = x - CX, dy = y - CY, d2 = dx * dx + dy * dy;
-  let inGate = dy > 0 && x > POST[0] && x < POST[1];
+  let inGate = dy > 0 && x > POST[0] && x < POST[1] && !shut;
   if (inGate && Math.abs(x - GATE) > EXIT_W / 2 && d2 < RING * RING && dx * vx[i] + dy * vy[i] > 0) inGate = false;
   if (!inGate && d2 > 280 * 280 && d2 < 300 * 300) {
     const d = Math.sqrt(d2), off = d - RING, lim = RING_W / 2 + R;
@@ -298,6 +596,7 @@ function moveBall(i, dt, half) {
   if (bx[i] < R && vx[i] < 0) { bx[i] = R; vx[i] = -vx[i]; bounced(i); jitter(i); tone('out'); }
   else if (bx[i] > W - R && vx[i] > 0) { bx[i] = W - R; vx[i] = -vx[i]; bounced(i); jitter(i); tone('out'); }
   if (by[i] < TOP + R && vy[i] < 0) { by[i] = TOP + R; vy[i] = -vy[i]; bounced(i); jitter(i); tone('out'); }
+  hazards(i, dt);
   // 挡板：落点越靠边，弹出角度越大
   if (vy[i] > 0 && by[i] > PAD_Y - R && by[i] < PAD_Y + PAD_H && Math.abs(bx[i] - padX) < half + R) {
     let a = Math.max(-1, Math.min(1, (bx[i] - padX) / half)) * 1.05;
@@ -346,6 +645,9 @@ function bot(dt) {
 
 /* ---------- 声音：音高取自原视频频谱 ---------- */
 let AC = null, master, muted = false; const buf = {}, lastPlay = {};
+// 碎砖声连起来是《铃儿响叮当》副歌：每个音是一块砖
+const SONG = 'EEEEEEEGCDEFFFFFEEEEDDEDGEEEEEEEGCDEFFFFFEEEGGFDC', NOTE = { C: 523.25, D: 587.33, E: 659.25, F: 698.46, G: 783.99 };
+let songAt = 0;
 function initAudio() {
   if (!AC) {
     const C = window.AudioContext || window.webkitAudioContext;
@@ -365,17 +667,23 @@ function initAudio() {
     };
     buf.pad = make(320, .7, .022); buf.out = make(165, .7, .025); buf.in = make(210, .28, .032);
     buf.take = make(1000, .75, .03); buf.miss = make(200, .7, .09, 90);
-    for (let i = 0; i < 9; i++) buf['brick' + i] = make(670 + 50 * i, .5, .025);
+    buf.bell = make(1318, .4, .05);
+    for (const k in NOTE) buf['brick' + k] = make(NOTE[k], .55, .05);
   }
   if (AC.state !== 'running') AC.resume().catch(() => {});
 }
-const GAP = { pad: .03, out: .05, in: .045, brick: .022, take: 0, miss: 0 };   // 球多时限制同类音效的密度
-function tone(type, i) {
+const GAP = { pad: .03, out: .05, in: .045, brick: .115, bell: .04, take: 0, miss: 0 };   // 球多时限制同类音效的密度
+function tone(type) {
   if (!AC || muted || AC.state !== 'running') return;
   const now = AC.currentTime;
   if (now - (lastPlay[type] || 0) < GAP[type]) return;
   lastPlay[type] = now;
-  const s = AC.createBufferSource(); s.buffer = buf[type === 'brick' ? type + i : type]; s.connect(master); s.start();
+  const s = AC.createBufferSource(); s.buffer = buf[type === 'brick' ? type + SONG[songAt++ % SONG.length] : type]; s.connect(master); s.start();
+}
+function jingle() {              // 通关：慢速放一遍开头
+  if (!AC || muted || AC.state !== 'running') return;
+  const beat = [1, 1, 2, 1, 1, 2, 1, 1, 1.5, .5, 3]; let t = AC.currentTime + .25;
+  beat.forEach((b, i) => { const s = AC.createBufferSource(); s.buffer = buf['brick' + SONG[i]]; s.connect(master); s.start(t); t += b * .2; });
 }
 
 /* ---------- 画面 ---------- */
@@ -418,9 +726,9 @@ function paintBricks() {
   const gap = Math.max(1, Math.round(bs));
   for (let r = 0; r < ROWS; r++) {
     const t = r / (ROWS - 1);
-    const back = `rgb(${46 + 44 * t | 0},${120 + 70 * t | 0},${196 + 12 * t | 0})`;
+    const [p, q] = STAGES[stage].back, back = `rgb(${p.map((v, i) => v + (q[i] - v) * t | 0)})`;
     for (let c = 0; c < COLS; c++) if (bricks[r * COLS + c]) {
-      bg.fillStyle = ART_COLORS[ART[r][c]] || back;
+      bg.fillStyle = COLORS[STAGES[stage].art[r][c]] || back;
       bg.fillRect(px(c), px(r), px(c + 1) - px(c) - gap, px(r + 1) - px(r) - gap);
     }
   }
@@ -435,6 +743,47 @@ function text(s, x, y, size, color, align = 'left', weight = '') {
   g.fillStyle = color; g.textAlign = align; g.textBaseline = 'middle'; g.fillText(s, x, y);
 }
 const pad = (v, l) => String(v).padStart(l, '0');
+// 飘雪：位置只由时间算出来，风大时跟着斜
+const snow = Array.from({ length: 70 }, (_, i) => ({ x: i * 193.7 % W, y: i * 331.3 % H, v: 26 + i * 17 % 38, s: 1.6 + i % 3 * .7, w: i }));
+function drawSnow() {
+  g.fillStyle = 'rgba(170,195,235,.34)'; const w = gust();
+  for (const f of snow) {
+    const x = ((f.x + snowX * (f.v / 30) + Math.sin(clock * .8 + f.w) * 12) % W + W) % W, y = (f.y + clock * f.v) % H;
+    if (y > TOP) g.fillRect(x, y, f.s + Math.abs(w) * 9, f.s);
+  }
+}
+const BULBS = ['#ff5a4d', '#ffd257', '#4fd08a', '#5fb0ff'];
+function drawLights(a) {         // 圆环上的彩灯，轮流亮
+  for (let i = 0; i < 32; i++) {
+    const t = Math.PI / 2 + a + .09 + (Math.PI * 2 - 2 * a - .18) * i / 31;
+    g.globalAlpha = (i + (clock * 1.6 | 0)) % 2 ? 1 : .42; g.fillStyle = BULBS[i % 4];
+    g.beginPath(); g.arc(CX + Math.cos(t) * RING, CY + Math.sin(t) * RING, 5, 0, 7); g.fill();
+  }
+  g.globalAlpha = 1;
+}
+function stripes(x, y, w, h, k, c1, c2) {   // 拐杖糖斜纹
+  g.save(); cut(x, y, w, h, k); g.fillStyle = c1; g.fill(); g.clip(); g.fillStyle = c2;
+  for (let q = x - h; q < x + w; q += 18) { g.beginPath(); g.moveTo(q, y + h); g.lineTo(q + h, y); g.lineTo(q + h + 9, y); g.lineTo(q + 9, y + h); g.fill(); }
+  g.restore();
+}
+function drawHazards(a) {
+  const d = STAGES[stage];
+  if (d.balls) d.balls.forEach(([x, y, r], i) => {
+    g.fillStyle = '#c9a24a'; g.fillRect(x - 4, y - r - 6, 8, 8);
+    g.fillStyle = i % 2 ? '#2f9e5c' : '#d8382f'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(x - r + 2, y - 2, r * 2 - 4, 4);
+    g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.arc(x - r * .38, y - r * .45, r * .2, 0, 7); g.fill();
+  });
+  if (d.cane) stripes(caneX() - d.cane.w / 2, d.cane.y - 6, d.cane.w, 12, 5, '#fff', '#e23e34');
+  if (d.door) {
+    const p = doorPhase();
+    if (p === 0 || (p < 1 && clock * 10 % 2 < 1)) {   // 快关时闪，关上是实心
+      g.strokeStyle = p ? 'rgba(226,62,52,.55)' : '#e23e34'; g.lineWidth = 7;
+      g.beginPath(); g.arc(CX, CY, RING, Math.PI / 2 - a, Math.PI / 2 + a); g.stroke();
+      if (!p) { g.strokeStyle = '#fff'; g.setLineDash([7, 7]); g.beginPath(); g.arc(CX, CY, RING, Math.PI / 2 - a, Math.PI / 2 + a); g.stroke(); g.setLineDash([]); }
+    }
+  }
+}
 function draw() {
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.fillStyle = BG; g.fillRect(0, 0, cv.width, cv.height);
@@ -443,9 +792,10 @@ function draw() {
     g.strokeStyle = '#1c2030'; g.lineWidth = 1.5;
     g.beginPath(); g.moveTo(0, TOP); g.lineTo(0, FLOOR); g.moveTo(W, TOP); g.lineTo(W, FLOOR); g.stroke();
   }
+  drawSnow();
   // HUD
   const f = 16 * fs;
-  text('CORE / BREAK   -   STAGE 12', 360, 21, 15 * fs, '#7f8593', 'center');
+  text(`CORE / BREAK   -   STAGE ${pad(stage + 1, 2)}`, 360, 21, 15 * fs, '#7f8593', 'center');
   text(`CLEARED  ${pad(cleared, 4)} / ${total}`, 34, 62, f, '#a7adba');
   text(`BALLS ${pad(Math.max(n, mode === 'serve' ? 1 : 0), 3)}`, 687, 62, f, '#a7adba', 'right');
   g.fillStyle = '#242632'; g.fillRect(34, FLOOR - 1, 655, 1.6);
@@ -465,6 +815,8 @@ function draw() {
   g.beginPath(); g.arc(CX, CY, RING, Math.PI / 2 - a, Math.PI / 2 - e); g.stroke();
   g.beginPath(); g.arc(CX, CY, RING, Math.PI / 2 + a, Math.PI / 2 + e, true); g.stroke();
   g.setLineDash([]);
+  drawLights(a);
+  drawHazards(a);
   g.fillStyle = '#ffc078'; for (const p of POST) g.fillRect(p - 1.5, POST_Y0, 3, POST_Y1 - POST_Y0);
   g.fillStyle = '#5d6572'; g.fillRect(BAR.x0, BAR.y0, BAR.x1 - BAR.x0, BAR.y1 - BAR.y0);
   g.fillStyle = '#939cab'; for (let x = BAR.x0 + 2; x < BAR.x1 - 4; x += 8) g.fillRect(x, 604.4, 6, 1.8);
@@ -507,15 +859,15 @@ function draw() {
     text(d.kind, d.x, d.y + .5, 15 * z, K.line, 'center');
   }
   // 挡板
-  cut(padX - padW / 2, PAD_Y, padW, PAD_H, 5);
-  g.fillStyle = padW > 124 ? '#ffb45c' : '#ff9d5c'; g.fill();
+  stripes(padX - padW / 2, PAD_Y, padW, PAD_H, 5, '#fff', padW > 124 ? '#2fa05a' : '#e23e34');
   g.fillStyle = 'rgba(255,240,200,.55)'; g.fillRect(padX - padW / 2 + 5, PAD_Y, padW - 10, 2);
 
-  if (msgT > 0 && !paused) text(msg, 360, 787, 20 * Math.min(fs, 1.25), '#e9f6f0', 'center', 'bold');
-  if (paused) text('已暂停', 360, 787, 30, '#e9f6f0', 'center', 'bold');
+  if (msgT > 0 && !paused) text(msg, 360, 730, 20 * Math.min(fs, 1.25), '#e9f6f0', 'center', 'bold');
+  if (paused) text('已暂停', 360, 730, 30, '#e9f6f0', 'center', 'bold');
   else if (mode === 'serve' && !auto && msgT <= 0) {
-    text(hits || misses ? '点一下发球' : '左右拖动挡板，松手发球', 360, 787, 17 * fs, '#e9f6f0', 'center');
-    if (!hits && !misses) text('把球打进圆环底部的门', 360, 787 + 30 * fs, 14 * fs, '#7f8593', 'center');
+    const fresh = !hits && !misses;
+    text(fresh ? `第 ${stage + 1} 关 · ${STAGES[stage].name}` : '点一下发球', 360, 860, 18 * fs, '#e9f6f0', 'center', 'bold');
+    if (fresh) { text(STAGES[stage].hint, 360, 860 + 28 * fs, 14 * fs, '#ffd596', 'center'); text('左右拖动，松手发球', 360, 860 + 52 * fs, 12 * fs, '#7f8593', 'center'); }
   }
   if (mode === 'clear' && document.getElementById('end').hidden) {
     cut(228, 347, 266, 90, 6); g.fillStyle = 'rgba(5,16,28,.95)'; g.fill(); g.strokeStyle = '#9fb4bd'; g.lineWidth = 2; g.stroke();
@@ -526,7 +878,7 @@ function draw() {
 /* ---------- 输入：触屏相对拖动（手指不挡球），鼠标直接跟随，键盘方向键 ---------- */
 let dragId = null, lastX = 0; const keys = {};
 cv.addEventListener('pointerdown', e => {
-  initAudio();
+  initAudio(); closePick();
   if (paused) { setPaused(false); return; }
   if (auto) setAuto(false);
   if (e.pointerType === 'mouse') { target = (e.clientX - ox) / S; launch(); return; }
@@ -576,6 +928,23 @@ $('bRestart').onclick = () => {    // 局中点两下才重来，防误触
   } else restart();
 };
 $('eAgain').onclick = restart;
+$('eNext').onclick = () => go((stage + 1) % STAGES.length);
+function go(i) { stage = i; try { localStorage.setItem('corebreak.stage', i); } catch (_) {} closePick(); restart(); }
+const bestOf = i => { try { return +localStorage.getItem('corebreak.xmas.' + (i + 1)) || 0; } catch (_) { return 0; } };
+let wasPaused = false;
+function closePick() { $('pick').hidden = true; $('bStage').setAttribute('aria-expanded', false); }
+$('bStage').onclick = () => {
+  initAudio(); $('bStage').blur();
+  if (!$('pick').hidden) { closePick(); setPaused(wasPaused); return; }
+  wasPaused = paused; if (mode === 'play') setPaused(true);
+  $('pick').replaceChildren(...STAGES.map((s, i) => {
+    const b = document.createElement('button'), l = document.createElement('span'), t = document.createElement('span'), best = bestOf(i);
+    l.textContent = `${i + 1}  ${s.name}`; t.textContent = best ? `最佳 ${mmss(best)}` : '难度 ' + '★'.repeat(i + 1);
+    if (i === stage) b.setAttribute('aria-current', true);
+    b.append(l, t); b.onclick = () => go(i); return b;
+  }));
+  $('pick').hidden = false; $('bStage').setAttribute('aria-expanded', true);
+};
 function restart() { clearTimeout(askT); askT = 0; $('bRestart').textContent = '重来'; initAudio(); setAuto(false); usedAuto = false; reset(); document.activeElement.blur(); }
 const mmss = t => `${Math.floor(t / 60)}:${pad((t % 60).toFixed(1), 4)}`;
 function showEnd() {
@@ -583,11 +952,12 @@ function showEnd() {
   let line = '';
   if (usedAuto) line = '用过自动模式，不计入最佳';
   else try {
-    const best = +localStorage.getItem('corebreak.best') || 0;
-    if (!best || time < best) { localStorage.setItem('corebreak.best', time); line = best ? `新纪录！上次最佳 ${mmss(best)}` : ''; }
+    const key = 'corebreak.xmas.' + (stage + 1), best = bestOf(stage);
+    if (!best || time < best) { localStorage.setItem(key, time); line = best ? `新纪录！上次最佳 ${mmss(best)}` : ''; }
     else line = `最佳 ${mmss(best)}`;
   } catch (_) {}
-  $('eBest').textContent = line; $('end').hidden = false; placeEnd();
+  $('eBest').textContent = line; $('eNext').textContent = stage + 1 < STAGES.length ? `第 ${stage + 2} 关 · ${STAGES[stage + 1].name}` : '五关全通！回到第 1 关';
+  $('end').hidden = false; placeEnd();
 }
 
 /* ---------- 主循环 ---------- */
@@ -607,8 +977,11 @@ function frame(now) {
   draw();
 }
 addEventListener('resize', layout);
+const query = new URLSearchParams(location.search);
+let saved = 0; try { saved = +localStorage.getItem('corebreak.stage') || 0; } catch (_) {}
+stage = Math.max(0, Math.min(STAGES.length, +query.get('stage') || saved + 1) - 1);   // 接着上次的关；?stage=3 直接开第三关
 reset(); layout();
-if (new URLSearchParams(location.search).has('auto')) setAuto(true);
+if (query.has('auto')) setAuto(true);
 requestAnimationFrame(frame);
 </script>
 </body>
