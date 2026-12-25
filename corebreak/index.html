@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>CORE / BREAK · 打碎实践哥</title>
+<meta name="description" content="把球打进圆环底部的门，接住 x3，让几千个球把 3379 块砖清空。">
+<meta name="theme-color" content="#050713">
+<link rel="canonical" href="https://labs.minlibuilds.com/corebreak/">
+<meta property="og:title" content="CORE / BREAK · 打碎实践哥">
+<meta property="og:description" content="把球打进圆环底部的门，接住 x3，让上千个球把 3379 块砖拼成的头像清空。手机可玩。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://labs.minlibuilds.com/corebreak/">
+<meta property="og:image" content="https://labs.minlibuilds.com/assets/labs/corebreak.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23050713'/%3E%3Ccircle cx='16' cy='14' r='9' fill='%23ff8f70'/%3E%3Crect x='8' y='26' width='16' height='3' rx='1.5' fill='%23ffb45c'/%3E%3C/svg%3E">
+<style>
+  :root { --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); }
+  * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: #050713; color: #a7adba;
+    font-family: Verdana, "DejaVu Sans", "PingFang SC", "Noto Sans SC", sans-serif;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #bar { position: fixed; left: 0; right: 0; bottom: calc(var(--sab) + 6px); display: flex; justify-content: center; gap: 10px; pointer-events: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; touch-action: manipulation; }
+  #bar button { pointer-events: auto; min-width: 60px; height: 44px; padding: 0 10px; font-size: 12px; color: #7d8494; }
+  #bar button[aria-pressed="true"] { color: #ffca7a; }
+  button:focus-visible { outline: 2px solid #ffb45c; outline-offset: -4px; border-radius: 8px; }
+  #end { position: fixed; left: 50%; transform: translate(-50%, -50%); width: min(300px, 78vw); padding: 20px 20px 18px;
+    background: rgba(5, 16, 28, .95); border: 1.5px solid #9fb4bd; border-radius: 8px; text-align: center; }
+  #end[hidden] { display: none; }
+  #end h1 { font-size: 24px; font-weight: 400; color: #e4eef2; letter-spacing: .02em; }
+  #end dl { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; margin: 16px 0; font-size: 14px; text-align: left; }
+  #end dd { text-align: right; color: #e4eef2; font-variant-numeric: tabular-nums; }
+  #end p { font-size: 13px; color: #ffca7a; margin-bottom: 14px; }
+  #end p:empty { display: none; }
+  #end button { width: 100%; height: 48px; font-size: 16px; color: #1c0f05; background: #ffb45c; border-radius: 6px; }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="CORE / BREAK 打砖块游戏"></canvas>
+<div id="bar">
+  <button id="bPause" aria-pressed="false">暂停</button>
+  <button id="bSound" aria-pressed="false">声音 开</button>
+  <button id="bAuto" aria-pressed="false">自动</button>
+  <button id="bRestart">重来</button>
+</div>
+<div id="end" role="dialog" aria-label="通关成绩" hidden>
+  <h1>ALL CLEAR</h1>
+  <dl>
+    <dt>用时</dt><dd id="eTime"></dd>
+    <dt>击球</dt><dd id="eHits"></dd>
+    <dt>掉光重发</dt><dd id="eMiss"></dd>
+    <dt>最多同屏球数</dt><dd id="ePeak"></dd>
+  </dl>
+  <p id="eBest"></p>
+  <button id="eAgain">再来一局</button>
+</div>
+
+<script>
+'use strict';
+/* ---------- 世界尺寸：全部按原视频 720×1162 的像素坐标 ---------- */
+const W = 720, H = 1162, VIEW_H = 1100;
+const CX = 361, CY = 391.5, RING = 290, RING_W = 4;
+const CELL = 8, COLS = 69, ROWS = 59, GX = 85, GY = 115.5;      // 砖块网格左上角
+const BAR = { x0: 317, x1: 405, y0: 602, y1: 611 };             // 打不碎的挡板
+const GATE = 361, GATE_W = 130;                                 // 从外面进的门宽
+const EXIT_W = 27;                                              // 从里面出的缝宽（原片的门宽），两侧是只进不出的活门
+const ASSIST = 40;                                              // 瞄准辅助：差一点点进门的球，出手时掰正
+const POST = [GATE - GATE_W / 2, GATE + GATE_W / 2], POST_Y0 = 673, POST_Y1 = 692;
+const PAD_Y = 969, PAD_H = 13, PAD_W = 92, PAD_WIDE = 156;
+const TOP = 76, FLOOR = 1015;
+const R = 4.5, R_DRAW = 3.9, SPEED = 400, SLOW = 0.6, DROP_V = 150;
+const T_WIDE = 5, T_SLOW = 4, TRAIL = 42, DT = 1 / 120;
+const MAX = 3000;
+const BG = '#050713';
+// 头像砖块：每个字符一块砖，. 是头像外的底色（蓝到青渐变）
+const ART_COLORS = { k: '#2b3148', s: '#f4c498', d: '#d69868', w: '#ffffff', g: '#cbd2e0', m: '#e07066', n: '#602a2c', b: '#804a28', r: '#e23e34', y: '#fad248' };
+const ART = [
+  '...............................................kk....................',
+  '.........................................kk....kkk...................',
+  '.................................k......kkk...kkkk...................',
+  '................................kk.....kkkk..kkkkkk..................',
+  '..............................kkkk..kkkkkkk.kkkkkkk..................',
+  '............................kkkkkkkkkkkkkkkkkkkkkkkk.................',
+  '.........................kkkkkkkkkkkkkkkkkkkkkkkkkkk..k..............',
+  '......................kkkkkkkkkkkkkkkkkkkkkkkkkkkkkk..kk.............',
+  '....................kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.kk.............',
+  '...................kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.............',
+  '...............kk.kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.............',
+  '...............k.kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.............',
+  '...............kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.............',
+  '..............kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk............',
+  '..............kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk............',
+  '..............kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.............',
+  '............kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.k...........',
+  '...........kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk...........',
+  '............kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk...........',
+  '............kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk............',
+  '...........kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk............',
+  '...........kkkkkkkkkkkkkkkkssssssssssssskkkssssssskkkkkk.............',
+  '..........kkkkkkkkkkkkkkkssssssssssssssssssssssssskkkkkk.............',
+  '..........kkkkkkkkkkkkkkssssssssssssssssssssssssssskkk...............',
+  '..........kkkkkkkkkkkkkkssssssssssssssssssssssssssskk................',
+  '..........kkkkkkkkkkkkkkssssssssssssssssssssssssssskk................',
+  '...........kkkkkkkkkkkkkssssssssssssssssssssssssssskkk...............',
+  '..........kkkkkkkkkkkkkksssssssssssssssssssssssssssskk...............',
+  '..........kkkkkkkkkkkkkksssssssssssssssssssssssssssskk...............',
+  '..........kkkkkkkkkkkkkkkssssssssssssssssssssssssssskk...............',
+  '..........kkkkkkkkkkkkkkksssskksssssssssssssssssssssk................',
+  '...........kkkkkkkkkkkkkssssssskkssssssssssssssskkssk................',
+  '...........kkkkkkkkkkkksssssssssskksssssssssssskssssk................',
+  '...........kkkkkkkkkkksssssskkkkkkkkkkssssssskkkkkkkkk...............',
+  '...........kkkkkkkkkkkssskkkksssssssskkkssskkkssssskkkkk.............',
+  '............kkkkkkkkkkkkkkkksskkkkkssdskkkkkkskkkksskkkk.............',
+  '............kkssskkkkkkkkkksskkkkwwksssskkkkskkkwwskkkkk.............',
+  '.............ssssskkkksssskskgwkkwwwsssskskkskkkwwkkwwk..............',
+  '............ksddksskkssssskskwbkbwwwssskksskskkbwwskwwk..............',
+  '............ksdsskskkssssskkswkbkwwwssskssskkwwwwwskwwk..............',
+  '............ksdskdskkksssssksswwwwwsssskssskkswwssskwwk..............',
+  '............ksssbskskksssssksssssssssskkssskksssssskwk...............',
+  '.............ksssssskkssssskkssssssssskssssskkssssskwk...............',
+  '.............kssdssskssssssskksssssskksssssskkkkkkkkk................',
+  '..............kksddskssssssssskkkkkksssssssskssssskk.................',
+  '...............ksssskssssssssssssssssssssssksssssssk.................',
+  '.................kssksssssskkkkssssssssssssssssssskk.................',
+  '..................kkkkssssskgwwwwwwwwwkksskwwkgkssk..................',
+  '...................kkkssssskggwwwwwwwwwwwwwwwwgkssk..................',
+  '...................kkkssssssknkkwwwwwwwwwwwwwkksssk..................',
+  '....................kkksssssknkmmmmmmmmmkknnnnnssk...................',
+  '......................ksssssskmmmmmmmmmmmmnnnnsssk...................',
+  '....................kkkkssssssmmmmmmmmmmmmmgkkssk....................',
+  '.................kkkkrkkksssssskmmmmmmmmmmkkgsssk....................',
+  '.............kkkkrrrrrkskksssssskwwwwwwwwwwwsssk.....................',
+  '...........kkkrrrrrrrkkssdkksssssskwwwwwwwssssk......................',
+  '.........kkmrrmrrrkkksksssdkksssssssssssssssskk......................',
+  '.........krrmmrrkkyyyykssssdkkkssssssssssssssk.......................',
+  '........kmrrkrrkyyyyysksssssdkkkksssssssssssk........................',
+];
+const KINDS = {
+  W:  { line: '#ffd596', fill: '#1d1410' },
+  S:  { line: '#c3cdf2', fill: '#0b1330' },
+  x3: { line: '#b4f0cf', fill: '#052019' },
+};
+
+/* ---------- 状态 ---------- */
+const bricks = new Uint8Array(COLS * ROWS);
+let total = 0;
+// 球用平铺数组，几千个也不产生垃圾回收
+const bx = new Float32Array(MAX), by = new Float32Array(MAX), vx = new Float32Array(MAX), vy = new Float32Array(MAX);
+const ax = new Float32Array(MAX), ay = new Float32Array(MAX), cx2 = new Float32Array(MAX), cy2 = new Float32Array(MAX); // 最近两个反弹点，画拖尾用
+let n = 0, cap = MAX;
+let drops = [], sparks = [];
+let padX = 360, padW = PAD_W, target = 360;
+let cleared = 0, hits = 0, misses = 0, peak = 1, time = 0;
+let wide = 0, slow = 0, msg = '', msgT = 0, dropWait = 0, dropCount = 0;
+let mode = 'serve';            // serve 等发球 / play / clear
+let clearT = 0, paused = false, auto = false, serveT = 0;
+
+function reset() {
+  total = 0;
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const i = c - 34, j = r - 34, on = i * i + j * j <= 1176 ? 1 : 0;
+    bricks[r * COLS + c] = on; total += on;
+  }
+  n = 0; drops = []; sparks = [];
+  padX = target = 360; padW = PAD_W;
+  cleared = hits = misses = time = 0; peak = 1;
+  wide = slow = msgT = dropWait = dropCount = clearT = 0;
+  document.getElementById('end').hidden = true;
+  setPaused(false);
+  paintBricks();
+  serve();
+}
+function serve() { mode = 'serve'; n = 0; serveT = 0; }
+function launch() {
+  if (mode !== 'serve') return;
+  mode = 'play';
+  const a = (Math.random() < .5 ? -1 : 1) * (0.12 + Math.random() * 0.25);
+  addBall(padX, PAD_Y - R - 1, Math.sin(a) * SPEED, -Math.cos(a) * SPEED);
+}
+function addBall(x, y, dx, dy) {
+  if (n >= MAX) return;
+  bx[n] = ax[n] = cx2[n] = x; by[n] = ay[n] = cy2[n] = y; vx[n] = dx; vy[n] = dy; n++;
+}
+function killBall(i) {
+  n--;
+  for (const a of [bx, by, vx, vy, ax, ay, cx2, cy2]) a[i] = a[n];
+}
+function bounced(i) { cx2[i] = ax[i]; cy2[i] = ay[i]; ax[i] = bx[i]; ay[i] = by[i]; }
+function rotate(i, a) {
+  const c = Math.cos(a), s = Math.sin(a), x = vx[i], y = vy[i];
+  vx[i] = x * c - y * s; vy[i] = x * s + y * c;
+}
+const jitter = i => rotate(i, (Math.random() - .5) * 0.05);     // 防止球卡在完全重复的轨迹里
+function say(s) { msg = s; msgT = 1.7; }
+
+/* ---------- 砖块 ---------- */
+function solid(x, y) {
+  if (x > BAR.x0 && x < BAR.x1 && y > BAR.y0 && y < BAR.y1) return -2;
+  const c = Math.floor((x - GX) / CELL), r = Math.floor((y - GY) / CELL);
+  if (c < 0 || r < 0 || c >= COLS || r >= ROWS) return -1;
+  const k = r * COLS + c;
+  return bricks[k] ? k : -1;
+}
+function breakBrick(k) {
+  bricks[k] = 0; cleared++;
+  const c = k % COLS, r = (k / COLS) | 0, x = GX + c * CELL, y = GY + r * CELL;
+  eraseBrick(c, r);
+  tone('brick', (c * 5 + r * 3) % 9);
+  if (sparks.length < 160) sparks.push({ x, y, t: 0.12 });
+  // 前几个道具按视频里的顺序给，之后随机
+  const first = dropCount < 3;
+  if ((first && dropCount === cleared - 1) || (!first && dropWait <= 0 && drops.length < 6 && Math.random() < 0.3)) {
+    const kind = first ? ['W', 'S', 'x3'][dropCount] : pickKind();
+    drops.push({ x: x + 4, y: y + 4, kind });
+    dropCount++; dropWait = 0.9;
+  }
+  if (cleared === total) { mode = 'clear'; clearT = 0; }
+}
+function pickKind() { const r = Math.random(); return r < .38 ? 'x3' : r < .76 ? 'W' : 'S'; }
+
+/* ---------- 一步物理 ---------- */
+function step(dt) {
+  if (mode !== 'clear') time += mode === 'play' ? dt : 0;
+  if (wide > 0) wide -= dt;
+  if (slow > 0) slow -= dt;
+  if (msgT > 0) msgT -= dt;
+  dropWait -= dt;
+  padW += ((wide > 0 ? PAD_WIDE : PAD_W) - padW) * Math.min(1, dt * 18);
+  if (auto) bot(dt);
+  const half = padW / 2;
+  target = Math.max(half * .55, Math.min(W - half * .55, target));
+  padX = target;
+
+  if (mode === 'serve') { serveT += dt; if (auto && serveT > .6) launch(); }
+
+  const k = dt * (slow > 0 ? SLOW : 1);
+  for (let i = n - 1; i >= 0; i--) moveBall(i, k, half);
+  if (n === 0 && mode === 'play') { misses++; say('MISS'); tone('miss'); serve(); }
+  if (n > peak) peak = n;
+
+  for (let i = drops.length - 1; i >= 0; i--) {
+    const d = drops[i];
+    d.y += DROP_V * dt;
+    if (mode !== 'clear' && d.y > PAD_Y - 14 && d.y < PAD_Y + 24 && Math.abs(d.x - padX) < half + 16) {
+      drops.splice(i, 1); take(d.kind);
+    } else if (d.y > H + 30) drops.splice(i, 1);
+  }
+  for (let i = sparks.length - 1; i >= 0; i--) if ((sparks[i].t -= dt) <= 0) sparks.splice(i, 1);
+  if (mode === 'clear') { clearT += dt; if (clearT > 1.8 && document.getElementById('end').hidden) showEnd(); }
+}
+function moveBall(i, dt, half) {
+  // 横向、纵向分开走，撞到砖就按那个方向弹回
+  let x = bx[i] + vx[i] * dt, y = by[i];
+  let hit = solid(x + (vx[i] > 0 ? R - 1 : 1 - R), y);
+  if (hit !== -1) {
+    vx[i] = -vx[i]; x = bx[i]; bounced(i);
+    if (hit >= 0) breakBrick(hit); else tone('in');
+  }
+  bx[i] = x;
+  y = by[i] + vy[i] * dt;
+  hit = solid(x, y + (vy[i] > 0 ? R - 1 : 1 - R));
+  if (hit !== -1) {
+    vy[i] = -vy[i]; y = by[i]; bounced(i);
+    if (hit >= 0) breakBrick(hit); else { jitter(i); tone('in'); }
+  }
+  by[i] = y;
+
+  // 圆环（底部留门）
+  const dx = x - CX, dy = y - CY, d2 = dx * dx + dy * dy;
+  let inGate = dy > 0 && x > POST[0] && x < POST[1];
+  if (inGate && Math.abs(x - GATE) > EXIT_W / 2 && d2 < RING * RING && dx * vx[i] + dy * vy[i] > 0) inGate = false;
+  if (!inGate && d2 > 280 * 280 && d2 < 300 * 300) {
+    const d = Math.sqrt(d2), off = d - RING, lim = RING_W / 2 + R;
+    if (Math.abs(off) < lim) {
+      const nx = dx / d, ny = dy / d, vn = vx[i] * nx + vy[i] * ny, side = off < 0 ? -1 : 1;
+      bx[i] = CX + nx * (RING + side * lim); by[i] = CY + ny * (RING + side * lim);
+      if (vn * side < 0) {
+        vx[i] -= 2 * vn * nx; vy[i] -= 2 * vn * ny;
+        bounced(i); jitter(i); tone(side < 0 ? 'in' : 'out');
+      }
+    }
+  }
+  // 门柱
+  if (y > POST_Y0 - 8 && y < POST_Y1 + 8 && x > POST[0] - 8 && x < POST[1] + 8) for (const px of POST) {
+    const qx = bx[i] - px, qy = by[i] - Math.max(POST_Y0, Math.min(POST_Y1, by[i])), d = Math.hypot(qx, qy), lim = 4.5;
+    if (d < lim && d > 0) {
+      const nx = qx / d, ny = qy / d, vn = vx[i] * nx + vy[i] * ny;
+      bx[i] = px + nx * lim; by[i] += ny * (lim - d);
+      if (vn < 0) { vx[i] -= 2 * vn * nx; vy[i] -= 2 * vn * ny; bounced(i); tone('out'); }
+    }
+  }
+  // 外墙
+  if (bx[i] < R && vx[i] < 0) { bx[i] = R; vx[i] = -vx[i]; bounced(i); jitter(i); tone('out'); }
+  else if (bx[i] > W - R && vx[i] > 0) { bx[i] = W - R; vx[i] = -vx[i]; bounced(i); jitter(i); tone('out'); }
+  if (by[i] < TOP + R && vy[i] < 0) { by[i] = TOP + R; vy[i] = -vy[i]; bounced(i); jitter(i); tone('out'); }
+  // 挡板：落点越靠边，弹出角度越大
+  if (vy[i] > 0 && by[i] > PAD_Y - R && by[i] < PAD_Y + PAD_H && Math.abs(bx[i] - padX) < half + R) {
+    let a = Math.max(-1, Math.min(1, (bx[i] - padX) / half)) * 1.05;
+    const rise = PAD_Y - POST_Y1, at = bx[i] + Math.tan(a) * rise, miss = Math.abs(at - GATE), ok = GATE_W / 2 - 10;
+    if (miss > ok && miss < ok + ASSIST) a = Math.atan2(GATE + Math.sign(at - GATE) * ok - bx[i], rise);
+    vx[i] = Math.sin(a) * SPEED; vy[i] = -Math.cos(a) * SPEED;
+    by[i] = PAD_Y - R; bounced(i);
+    if (mode !== 'clear') hits++;
+    tone('pad');
+  }
+  if (by[i] > H + 10) killBall(i);
+}
+function take(kind) {
+  tone('take');
+  if (kind === 'W') { wide = T_WIDE; say('WIDE / 5s'); }
+  else if (kind === 'S') { slow = T_SLOW; say('SLOW / 4s'); }
+  else {
+    const m = n;
+    for (let i = 0; i < m && n + 2 <= cap; i++) for (const a of [-.27, .27]) {
+      addBall(bx[i], by[i], vx[i], vy[i]); rotate(n - 1, a);
+    }
+    if (m) say(`x3  /  ${m} > ${n}`);
+  }
+}
+
+/* ---------- 自动模式：瞄准门，没球要救就去接道具 ---------- */
+let botErr = 0, botHits = -1;
+function bot(dt) {
+  if (botHits !== hits) { botHits = hits; botErr = (Math.random() - .5) * 16; }
+  let best = -1, bt = 1e9;
+  for (let i = 0; i < n; i++) if (vy[i] > 0 && by[i] > 700 && by[i] < PAD_Y) {
+    const t = (PAD_Y - by[i]) / vy[i];
+    if (t < bt) { bt = t; best = i; }
+  }
+  let want = 360, d = null;
+  for (const o of drops) if (o.y < PAD_Y + 10 && o.y > 600 && (!d || o.y > d.y)) d = o;
+  if (d && (best < 0 || n > 20)) want = d.x;
+  else if (best >= 0) {
+    let x = bx[best] + vx[best] * bt;
+    if (x < 0) x = -x; if (x > W) x = 2 * W - x;
+    want = x - Math.max(-.85, Math.min(.85, Math.atan2(GATE - x, PAD_Y - 690) / 1.05)) * padW / 2 + botErr;
+  } else if (d) want = d.x;
+  const v = 900 * dt;
+  target += Math.max(-v, Math.min(v, want - target));
+}
+
+/* ---------- 声音：音高取自原视频频谱 ---------- */
+let AC = null, master, muted = false; const buf = {}, lastPlay = {};
+function initAudio() {
+  if (!AC) {
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return;
+    AC = new C();
+    const comp = AC.createDynamicsCompressor();
+    master = AC.createGain(); master.gain.value = muted ? 0 : .5;
+    master.connect(comp); comp.connect(AC.destination);
+    const make = (f, vol, dec, f2 = f) => {
+      const len = AC.sampleRate * dec * 5 | 0, b = AC.createBuffer(1, len, AC.sampleRate), o = b.getChannelData(0);
+      let p = 0;
+      for (let i = 0; i < len; i++) {
+        const t = i / AC.sampleRate; p += 2 * Math.PI * (f + (f2 - f) * i / len) / AC.sampleRate;
+        o[i] = (Math.sin(p) + .18 * Math.sin(2 * p)) * vol * Math.exp(-t / dec) * Math.min(1, t / .002) * Math.min(1, (len - i) / 200);
+      }
+      return b;
+    };
+    buf.pad = make(320, .7, .022); buf.out = make(165, .7, .025); buf.in = make(210, .28, .032);
+    buf.take = make(1000, .75, .03); buf.miss = make(200, .7, .09, 90);
+    for (let i = 0; i < 9; i++) buf['brick' + i] = make(670 + 50 * i, .5, .025);
+  }
+  if (AC.state !== 'running') AC.resume().catch(() => {});
+}
+const GAP = { pad: .03, out: .05, in: .045, brick: .022, take: 0, miss: 0 };   // 球多时限制同类音效的密度
+function tone(type, i) {
+  if (!AC || muted || AC.state !== 'running') return;
+  const now = AC.currentTime;
+  if (now - (lastPlay[type] || 0) < GAP[type]) return;
+  lastPlay[type] = now;
+  const s = AC.createBufferSource(); s.buffer = buf[type === 'brick' ? type + i : type]; s.connect(master); s.start();
+}
+
+/* ---------- 画面 ---------- */
+const cv = document.getElementById('c'), g = cv.getContext('2d', { alpha: false });
+const brickCv = document.createElement('canvas'), bg = brickCv.getContext('2d');
+const ballCv = document.createElement('canvas');
+let dpr = 1, S = 1, ox = 0, oy = 0, vw = 0, vh = 0, fs = 1, bs = 1;
+function layout() {
+  vw = window.innerWidth; vh = window.innerHeight;
+  dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  const css = getComputedStyle(document.documentElement);
+  const sat = parseFloat(css.getPropertyValue('--sat')) || safeTop(), free = vh - sat - 54 - safeBottom();
+  S = Math.min(vw / W, free / VIEW_H);
+  ox = (vw - W * S) / 2;
+  oy = sat + Math.max(0, Math.min((free - VIEW_H * S) * .3, 48));   // 手机竖屏：下方留给拇指
+  cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr);
+  fs = Math.min(1.5, Math.max(1, 11 / (16 * S)));                  // 小屏把 HUD 字放大到能看清
+  bs = S * dpr;
+  brickCv.width = Math.ceil(COLS * CELL * bs); brickCv.height = Math.ceil(ROWS * CELL * bs);
+  paintBricks();
+  const d = Math.ceil((R_DRAW * 2 + 1) * bs) + 2; ballCv.width = ballCv.height = d;
+  const b = ballCv.getContext('2d'); b.fillStyle = '#fff'; b.beginPath(); b.arc(d / 2, d / 2, R_DRAW * bs, 0, 7); b.fill();
+  placeEnd();
+}
+function placeEnd() {              // 对准圆心，但不超出屏幕
+  const e = document.getElementById('end'), h = e.offsetHeight / 2 + 8;
+  e.style.top = Math.max(h, Math.min(vh - h, oy + CY * S)) + 'px';
+}
+function probe(edge) {
+  const e = document.createElement('div');
+  e.style.cssText = `position:fixed;visibility:hidden;height:env(safe-area-inset-${edge},0px)`;
+  document.body.append(e); const h = e.offsetHeight; e.remove(); return h;
+}
+const safeTop = () => probe('top'), safeBottom = () => probe('bottom');
+// 格子边界取整到设备像素，缝隙粗细才一致
+const px = c => Math.round(c * CELL * bs);
+function paintBricks() {
+  if (!brickCv.width) return;
+  bg.clearRect(0, 0, brickCv.width, brickCv.height);
+  const gap = Math.max(1, Math.round(bs));
+  for (let r = 0; r < ROWS; r++) {
+    const t = r / (ROWS - 1);
+    const back = `rgb(${46 + 44 * t | 0},${120 + 70 * t | 0},${196 + 12 * t | 0})`;
+    for (let c = 0; c < COLS; c++) if (bricks[r * COLS + c]) {
+      bg.fillStyle = ART_COLORS[ART[r][c]] || back;
+      bg.fillRect(px(c), px(r), px(c + 1) - px(c) - gap, px(r + 1) - px(r) - gap);
+    }
+  }
+}
+function eraseBrick(c, r) { bg.clearRect(px(c), px(r), px(c + 1) - px(c), px(r + 1) - px(r)); }
+function cut(x, y, w, h, k) {      // 切角矩形，挡板和道具都是这个形状
+  g.beginPath(); g.moveTo(x + k, y); g.lineTo(x + w - k, y); g.lineTo(x + w, y + k); g.lineTo(x + w, y + h - k);
+  g.lineTo(x + w - k, y + h); g.lineTo(x + k, y + h); g.lineTo(x, y + h - k); g.lineTo(x, y + k); g.closePath();
+}
+function text(s, x, y, size, color, align = 'left', weight = '') {
+  g.font = `${weight} ${size}px Verdana, "DejaVu Sans", "PingFang SC", "Noto Sans SC", sans-serif`;
+  g.fillStyle = color; g.textAlign = align; g.textBaseline = 'middle'; g.fillText(s, x, y);
+}
+const pad = (v, l) => String(v).padStart(l, '0');
+function draw() {
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.fillStyle = BG; g.fillRect(0, 0, cv.width, cv.height);
+  g.setTransform(bs, 0, 0, bs, ox * dpr, oy * dpr);
+  if (ox > 4) {                    // 宽屏时把看不见的左右墙画出来
+    g.strokeStyle = '#1c2030'; g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(0, TOP); g.lineTo(0, FLOOR); g.moveTo(W, TOP); g.lineTo(W, FLOOR); g.stroke();
+  }
+  // HUD
+  const f = 16 * fs;
+  text('CORE / BREAK   -   STAGE 12', 360, 21, 15 * fs, '#7f8593', 'center');
+  text(`CLEARED  ${pad(cleared, 4)} / ${total}`, 34, 62, f, '#a7adba');
+  text(`BALLS ${pad(Math.max(n, mode === 'serve' ? 1 : 0), 3)}`, 687, 62, f, '#a7adba', 'right');
+  g.fillStyle = '#242632'; g.fillRect(34, FLOOR - 1, 655, 1.6);
+  text(`ATTEMPT ${pad(hits + 1, 2)}`, 34, 1060, f, '#a7adba');
+  const eff = wide > 0 ? ['WIDE', wide, T_WIDE, '#f2cb7c'] : slow > 0 ? ['SLOW', slow, T_SLOW, '#b9c9ee'] : null;
+  if (eff) {
+    text(`${eff[0]}  ${eff[1].toFixed(1)}s`, 687, 1060, f, eff[3], 'right');
+    g.fillStyle = eff[3]; g.fillRect(473, 1083, 213 * eff[1] / eff[2], 4);
+  } else text('NO POWER-UP', 687, 1060, f, '#555a68', 'right');
+
+  // 圆环、门、内挡板
+  const a = Math.asin((POST[1] - GATE) / RING);
+  g.strokeStyle = '#8a9aaa'; g.lineWidth = RING_W;
+  g.beginPath(); g.arc(CX, CY, RING, Math.PI / 2 + a, Math.PI * 2.5 - a); g.stroke();
+  const e = Math.asin(EXIT_W / 2 / RING);     // 活门：虚线，球能从下面穿进去
+  g.strokeStyle = 'rgba(255,192,120,.55)'; g.lineWidth = 2; g.setLineDash([5, 4]);
+  g.beginPath(); g.arc(CX, CY, RING, Math.PI / 2 - a, Math.PI / 2 - e); g.stroke();
+  g.beginPath(); g.arc(CX, CY, RING, Math.PI / 2 + a, Math.PI / 2 + e, true); g.stroke();
+  g.setLineDash([]);
+  g.fillStyle = '#ffc078'; for (const p of POST) g.fillRect(p - 1.5, POST_Y0, 3, POST_Y1 - POST_Y0);
+  g.fillStyle = '#5d6572'; g.fillRect(BAR.x0, BAR.y0, BAR.x1 - BAR.x0, BAR.y1 - BAR.y0);
+  g.fillStyle = '#939cab'; for (let x = BAR.x0 + 2; x < BAR.x1 - 4; x += 8) g.fillRect(x, 604.4, 6, 1.8);
+
+  // 砖块按设备像素贴图，不做缩放
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.drawImage(brickCv, Math.round((ox + GX * S) * dpr), Math.round((oy + GY * S) * dpr));
+  g.setTransform(bs, 0, 0, bs, ox * dpr, oy * dpr);
+  for (const s of sparks) { g.globalAlpha = s.t / .12 * .85; g.fillStyle = '#fff3e8'; g.fillRect(s.x, s.y, 7, 7); }
+  g.globalAlpha = 1;
+
+  // 拖尾：从球往回经过最近两个反弹点；分批描边，密集处会自然叠亮
+  g.strokeStyle = n > 400 ? 'rgba(150,185,200,.42)' : 'rgba(176,188,206,.62)'; g.lineWidth = 1.7;
+  for (let i = 0; i < n;) {
+    g.beginPath();
+    for (const e = Math.min(n, i + 60); i < e; i++) {
+      let x = bx[i], y = by[i], left = TRAIL;
+      g.moveTo(x, y);
+      for (let k = 0; k < 2 && left > 0; k++) {
+        const tx = k ? cx2[i] : ax[i], ty = k ? cy2[i] : ay[i], l = Math.hypot(tx - x, ty - y);
+        if (l > left) { x += (tx - x) * left / l; y += (ty - y) * left / l; left = 0; } else { x = tx; y = ty; left -= l; }
+        g.lineTo(x, y);
+      }
+    }
+    g.stroke();
+  }
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  const h = ballCv.width / 2, X = ox * dpr, Y = oy * dpr;
+  for (let i = 0; i < n; i++) g.drawImage(ballCv, X + bx[i] * bs - h, Y + by[i] * bs - h);
+  if (mode === 'serve') g.drawImage(ballCv, X + padX * bs - h, Y + (PAD_Y - R - 1) * bs - h);
+  g.setTransform(bs, 0, 0, bs, X, Y);
+
+  // 道具
+  const z = Math.min(1.25, fs);
+  for (const d of drops) {
+    const K = KINDS[d.kind];
+    g.strokeStyle = K.line; g.globalAlpha = .4; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(d.x, d.y - 25 * z); g.lineTo(d.x, d.y - 14 * z); g.stroke(); g.globalAlpha = 1;
+    cut(d.x - 16 * z, d.y - 13.5 * z, 32 * z, 27 * z, 6 * z); g.fillStyle = K.fill; g.fill(); g.lineWidth = 2.4; g.stroke();
+    text(d.kind, d.x, d.y + .5, 15 * z, K.line, 'center');
+  }
+  // 挡板
+  cut(padX - padW / 2, PAD_Y, padW, PAD_H, 5);
+  g.fillStyle = padW > 124 ? '#ffb45c' : '#ff9d5c'; g.fill();
+  g.fillStyle = 'rgba(255,240,200,.55)'; g.fillRect(padX - padW / 2 + 5, PAD_Y, padW - 10, 2);
+
+  if (msgT > 0 && !paused) text(msg, 360, 787, 20 * Math.min(fs, 1.25), '#e9f6f0', 'center', 'bold');
+  if (paused) text('已暂停', 360, 787, 30, '#e9f6f0', 'center', 'bold');
+  else if (mode === 'serve' && !auto && msgT <= 0) {
+    text(hits || misses ? '点一下发球' : '左右拖动挡板，松手发球', 360, 787, 17 * fs, '#e9f6f0', 'center');
+    if (!hits && !misses) text('把球打进圆环底部的门', 360, 787 + 30 * fs, 14 * fs, '#7f8593', 'center');
+  }
+  if (mode === 'clear' && document.getElementById('end').hidden) {
+    cut(228, 347, 266, 90, 6); g.fillStyle = 'rgba(5,16,28,.95)'; g.fill(); g.strokeStyle = '#9fb4bd'; g.lineWidth = 2; g.stroke();
+    text('ALL CLEAR', CX, 392, 31, '#e4eef2', 'center');
+  }
+}
+
+/* ---------- 输入：触屏相对拖动（手指不挡球），鼠标直接跟随，键盘方向键 ---------- */
+let dragId = null, lastX = 0; const keys = {};
+cv.addEventListener('pointerdown', e => {
+  initAudio();
+  if (paused) { setPaused(false); return; }
+  if (auto) setAuto(false);
+  if (e.pointerType === 'mouse') { target = (e.clientX - ox) / S; launch(); return; }
+  dragId = e.pointerId; lastX = e.clientX;
+  try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+});
+cv.addEventListener('pointermove', e => {
+  if (paused || auto) return;
+  if (e.pointerType === 'mouse') target = (e.clientX - ox) / S;
+  else if (e.pointerId === dragId) { target += (e.clientX - lastX) / S * 1.35; lastX = e.clientX; }
+});
+cv.addEventListener('pointerup', e => {
+  initAudio();                     // iOS 要在抬手事件里才能解锁声音
+  if (e.pointerId === dragId) { dragId = null; launch(); }
+});
+cv.addEventListener('pointercancel', e => { if (e.pointerId === dragId) dragId = null; });
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('gesturestart', e => e.preventDefault());
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return;
+  if (['ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault();
+  if (e.repeat) return;
+  keys[e.key.toLowerCase()] = true; initAudio();
+  if (e.key === ' ') paused ? setPaused(false) : launch();
+  if (e.key === 'p' || e.key === 'Escape') setPaused(!paused);
+  if (/^(arrowleft|arrowright|a|d)$/i.test(e.key) && auto) setAuto(false);
+});
+addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play') setPaused(true); });
+
+const $ = id => document.getElementById(id);
+function setPaused(v) { paused = v; $('bPause').textContent = v ? '继续' : '暂停'; $('bPause').setAttribute('aria-pressed', v); }
+function setAuto(v) { auto = v; $('bAuto').setAttribute('aria-pressed', v); if (v) usedAuto = true; }
+let usedAuto = false;
+$('bPause').onclick = () => { initAudio(); if (mode !== 'clear') setPaused(!paused); $('bPause').blur(); };
+$('bSound').onclick = () => {
+  muted = !muted; initAudio(); if (master) master.gain.value = muted ? 0 : .5;
+  $('bSound').textContent = muted ? '声音 关' : '声音 开'; $('bSound').blur();
+};
+$('bAuto').onclick = () => { initAudio(); setAuto(!auto); $('bAuto').blur(); };
+let askT = 0;
+$('bRestart').onclick = () => {    // 局中点两下才重来，防误触
+  if (mode === 'play' && !askT) {
+    $('bRestart').textContent = '确定重来？';
+    askT = setTimeout(() => { askT = 0; $('bRestart').textContent = '重来'; }, 2000);
+  } else restart();
+};
+$('eAgain').onclick = restart;
+function restart() { clearTimeout(askT); askT = 0; $('bRestart').textContent = '重来'; initAudio(); setAuto(false); usedAuto = false; reset(); document.activeElement.blur(); }
+const mmss = t => `${Math.floor(t / 60)}:${pad((t % 60).toFixed(1), 4)}`;
+function showEnd() {
+  $('eTime').textContent = mmss(time); $('eHits').textContent = hits + ' 次'; $('eMiss').textContent = misses + ' 次'; $('ePeak').textContent = peak;
+  let line = '';
+  if (usedAuto) line = '用过自动模式，不计入最佳';
+  else try {
+    const best = +localStorage.getItem('corebreak.best') || 0;
+    if (!best || time < best) { localStorage.setItem('corebreak.best', time); line = best ? `新纪录！上次最佳 ${mmss(best)}` : ''; }
+    else line = `最佳 ${mmss(best)}`;
+  } catch (_) {}
+  $('eBest').textContent = line; $('end').hidden = false; placeEnd();
+}
+
+/* ---------- 主循环 ---------- */
+let last = 0, acc = 0, avg = 16;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const el = Math.min(.05, (now - last) / 1000 || 0); last = now;
+  if (!paused) {
+    avg += (el * 1000 - avg) * .05;
+    if (n > 900) cap = avg > 28 ? Math.max(900, cap - 10) : cap;   // 手机吃力时不再继续翻倍
+    if (!auto) {
+      const k = (keys.arrowright || keys.d ? 1 : 0) - (keys.arrowleft || keys.a ? 1 : 0);
+      target += k * 780 * el;
+    }
+    for (acc += el; acc >= DT; acc -= DT) step(DT);
+  }
+  draw();
+}
+addEventListener('resize', layout);
+reset(); layout();
+if (new URLSearchParams(location.search).has('auto')) setAuto(true);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
