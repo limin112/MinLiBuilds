@@ -55,6 +55,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 #menu{display:none;padding:clamp(20px,5vh,64px) clamp(20px,5vw,84px);background:linear-gradient(90deg,rgba(28,14,10,.82) 0,rgba(28,14,10,.5) 38%,transparent 62%)}
 #menu.on{display:flex;flex-direction:column;justify-content:center;pointer-events:auto}
 h1{font:400 clamp(64px,11.5vw,168px)/.92 var(--disp);color:var(--cream);text-shadow:0 .045em 0 var(--org)}
+h1{position:relative;width:max-content}h1 .hat{position:absolute;width:.62em;left:-.3em;top:-.36em;transform:rotate(-20deg);filter:drop-shadow(0 .03em 0 rgba(20,20,20,.35))}h1 small{position:absolute;left:100%;bottom:.55em;margin-left:.6em;font-size:.2em;line-height:1;white-space:nowrap;background:#c5281f;color:#fff;padding:.4em .7em;text-shadow:none}h1 .hat,h1 small,.xm{display:none}.xmas h1 .hat{display:block}.xmas h1 small{display:block}.xmas .xm{display:inline}#over .xm{font:400 clamp(24px,4vw,40px)/1 var(--disp);color:#fff;background:#c5281f;padding:10px 22px;margin-top:-6px}
 #menu>p{font-size:18px;margin:20px 0 26px;max-width:26em}
 .acts{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
 button{font:400 28px/1 var(--disp);color:var(--ink);background:var(--cream);border:0;padding:16px 30px;min-height:44px;cursor:pointer;pointer-events:auto;transition:transform .12s}
@@ -82,7 +83,7 @@ button:hover,button:focus-visible{background:#fff;transform:translateX(6px);outl
 .touch .call{pointer-events:auto;bottom:calc(var(--u)*3.7 + var(--sb))}
 .touch #menu{padding-left:max(clamp(20px,5vw,84px),calc(var(--sl) + 12px));padding-bottom:calc(var(--sb) + 24px)}
 @media(max-width:350px){.touch .side .nm{font-size:14px}.pips i{width:12px;height:12px}.pips{gap:4px}.pips i{border-width:2px}}
-@media(orientation:portrait){.touch #menu{justify-content:flex-end;background:linear-gradient(0deg,rgba(28,14,10,.92) 0,rgba(28,14,10,.72) 42%,transparent 66%)}.touch h1{font-size:23vw}.tip{font-size:18px}}
+@media(orientation:portrait){.touch #menu{justify-content:flex-end;background:linear-gradient(0deg,rgba(28,14,10,.92) 0,rgba(28,14,10,.72) 42%,transparent 66%)}.touch h1{font-size:23vw}.touch h1 small{left:auto;right:0;bottom:100%;margin:0 0 .5em}.tip{font-size:18px}}
 @media(orientation:landscape) and (max-height:480px){.touch h1{font-size:19vh}.touch #menu>p{max-width:20em;font-size:15px;margin:10px 0 12px}.touch .how2{margin-top:12px;font-size:13px}.touch .call{bottom:24px;font-size:26px}.touch #cl{bottom:7%}.touch #over{padding-bottom:5vh}.touch #clock{font-size:32px;line-height:42px}.touch .side .nm{font-size:18px}.touch .bar{height:20px}}
 @media(max-width:760px){.side .nm{font-size:17px}#top{grid-template-columns:1fr 56px 1fr;gap:6px}#clock{font-size:28px;line-height:38px}#menu>p{font-size:16px}.how{display:none}}
 @media(max-height:760px){h1{font-size:92px}.how{margin-top:16px;gap:3px 18px;font-size:13px}#menu>p{margin:12px 0 16px}button.main{font-size:30px;padding:14px 32px}button{font-size:24px;padding:12px 24px}}
@@ -99,13 +100,13 @@ button:hover,button:focus-visible{background:#fff;transform:translateX(6px);outl
   <div id="zone"></div><div id="stick"><i></i></div><div id="msg"></div>
 </div>
 <div id="menu">
-  <h1>开舱对轰</h1>
-  <p>两台 3D 打印机甲，在热床上互相开火。打得太猛会过热开舱，驾驶员就露出来了。</p>
+  <h1><svg class="hat" viewBox="0 0 120 92" aria-hidden="true"><path d="M14 70C20 30 48 6 78 12c20 4 30 20 27 40-8-12-17-15-25-12 8 10 12 20 13 30z" fill="#c5281f"/><path d="M80 40c8-3 17 0 25 12-1-22-14-36-35-40 6 8 9 18 10 28z" fill="#98190f"/><rect x="4" y="62" width="98" height="24" rx="12" fill="#f4f1e8"/><circle cx="106" cy="56" r="12" fill="#fff"/></svg>开舱对轰<small>圣诞版</small></h1>
+  <p>两台 3D 打印机甲，在热床上互相开火。打得太猛会过热开舱，驾驶员就露出来了。<span class="xm">今天下雪，飞弹换成了拐杖糖，补给是礼物盒。</span></p>
   <div class="acts"><div class="row"><button class="main cut" id="b1">开战</button><div class="seg" id="lv"><button>简单</button><button class="on">普通</button><button>困难</button></div></div><div class="row"><button class="cut" id="b3">看 AI 对打</button></div></div>
   <div class="how"><b>操作</b><span>WASD 移动　J / 左键 激光　K / 右键 飞弹　L 钻爪　空格 冲刺　I 主炮</span><b>对轰</b><span>对方开主炮时，能量过半就能开炮顶回去，然后拼手速</span></div>
   <div class="how2">左手按住屏幕拖动走位，右手按键开火。准星会自动跟人。</div>
 </div>
-<div id="over"><h2></h2><div class="row"><button class="main cut" id="again">再来一局</button><button class="cut" id="home">回主菜单</button></div></div>
+<div id="over"><h2></h2><p class="xm">圣诞快乐！</p><div class="row"><button class="main cut" id="again">再来一局</button><button class="cut" id="home">回主菜单</button></div></div>
 <button id="snd" class="cut" style="position:fixed">声音 开</button>
 <button id="pz" class="cut">暂停</button>
 <div id="pause"><h2>暂停</h2><div class="row"><button class="main cut" id="resume">继续</button><button class="cut" id="quit">回主菜单</button></div></div>
@@ -14260,6 +14261,217 @@ var CylinderGeometry = class _CylinderGeometry extends BufferGeometry {
     return new _CylinderGeometry(data.radiusTop, data.radiusBottom, data.height, data.radialSegments, data.heightSegments, data.openEnded, data.thetaStart, data.thetaLength);
   }
 };
+var ConeGeometry = class _ConeGeometry extends CylinderGeometry {
+  /**
+   * Constructs a new cone geometry.
+   *
+   * @param {number} [radius=1] - Radius of the cone base.
+   * @param {number} [height=1] - Height of the cone.
+   * @param {number} [radialSegments=32] - Number of segmented faces around the circumference of the cone.
+   * @param {number} [heightSegments=1] - Number of rows of faces along the height of the cone.
+   * @param {boolean} [openEnded=false] - Whether the base of the cone is open or capped.
+   * @param {number} [thetaStart=0] - Start angle for first segment, in radians.
+   * @param {number} [thetaLength=Math.PI*2] - The central angle, often called theta, of the circular sector, in radians.
+   * The default value results in a complete cone.
+   */
+  constructor(radius = 1, height = 1, radialSegments = 32, heightSegments = 1, openEnded = false, thetaStart = 0, thetaLength = Math.PI * 2) {
+    super(0, radius, height, radialSegments, heightSegments, openEnded, thetaStart, thetaLength);
+    this.type = "ConeGeometry";
+    this.parameters = {
+      radius,
+      height,
+      radialSegments,
+      heightSegments,
+      openEnded,
+      thetaStart,
+      thetaLength
+    };
+  }
+  /**
+   * Factory method for creating an instance of this class from the given
+   * JSON object.
+   *
+   * @param {Object} data - A JSON object representing the serialized geometry.
+   * @return {ConeGeometry} A new instance.
+   */
+  static fromJSON(data) {
+    return new _ConeGeometry(data.radius, data.height, data.radialSegments, data.heightSegments, data.openEnded, data.thetaStart, data.thetaLength);
+  }
+};
+var PolyhedronGeometry = class _PolyhedronGeometry extends BufferGeometry {
+  /**
+   * Constructs a new polyhedron geometry.
+   *
+   * @param {Array<number>} [vertices] - A flat array of vertices describing the base shape.
+   * @param {Array<number>} [indices] - A flat array of indices describing the base shape.
+   * @param {number} [radius=1] - The radius of the shape.
+   * @param {number} [detail=0] - How many levels to subdivide the geometry. The more detail, the smoother the shape.
+   */
+  constructor(vertices = [], indices = [], radius = 1, detail = 0) {
+    super();
+    this.type = "PolyhedronGeometry";
+    this.parameters = {
+      vertices,
+      indices,
+      radius,
+      detail
+    };
+    const vertexBuffer = [];
+    const uvBuffer = [];
+    subdivide(detail);
+    applyRadius(radius);
+    generateUVs();
+    this.setAttribute("position", new Float32BufferAttribute(vertexBuffer, 3));
+    this.setAttribute("normal", new Float32BufferAttribute(vertexBuffer.slice(), 3));
+    this.setAttribute("uv", new Float32BufferAttribute(uvBuffer, 2));
+    if (detail === 0) {
+      this.computeVertexNormals();
+    } else {
+      this.normalizeNormals();
+    }
+    function subdivide(detail2) {
+      const a = new Vector3();
+      const b = new Vector3();
+      const c = new Vector3();
+      for (let i = 0; i < indices.length; i += 3) {
+        getVertexByIndex(indices[i + 0], a);
+        getVertexByIndex(indices[i + 1], b);
+        getVertexByIndex(indices[i + 2], c);
+        subdivideFace(a, b, c, detail2);
+      }
+    }
+    function subdivideFace(a, b, c, detail2) {
+      const cols = detail2 + 1;
+      const v2 = [];
+      for (let i = 0; i <= cols; i++) {
+        v2[i] = [];
+        const aj = a.clone().lerp(c, i / cols);
+        const bj = b.clone().lerp(c, i / cols);
+        const rows = cols - i;
+        for (let j = 0; j <= rows; j++) {
+          if (j === 0 && i === cols) {
+            v2[i][j] = aj;
+          } else {
+            v2[i][j] = aj.clone().lerp(bj, j / rows);
+          }
+        }
+      }
+      for (let i = 0; i < cols; i++) {
+        for (let j = 0; j < 2 * (cols - i) - 1; j++) {
+          const k = Math.floor(j / 2);
+          if (j % 2 === 0) {
+            pushVertex(v2[i][k + 1]);
+            pushVertex(v2[i + 1][k]);
+            pushVertex(v2[i][k]);
+          } else {
+            pushVertex(v2[i][k + 1]);
+            pushVertex(v2[i + 1][k + 1]);
+            pushVertex(v2[i + 1][k]);
+          }
+        }
+      }
+    }
+    function applyRadius(radius2) {
+      const vertex2 = new Vector3();
+      for (let i = 0; i < vertexBuffer.length; i += 3) {
+        vertex2.x = vertexBuffer[i + 0];
+        vertex2.y = vertexBuffer[i + 1];
+        vertex2.z = vertexBuffer[i + 2];
+        vertex2.normalize().multiplyScalar(radius2);
+        vertexBuffer[i + 0] = vertex2.x;
+        vertexBuffer[i + 1] = vertex2.y;
+        vertexBuffer[i + 2] = vertex2.z;
+      }
+    }
+    function generateUVs() {
+      const vertex2 = new Vector3();
+      for (let i = 0; i < vertexBuffer.length; i += 3) {
+        vertex2.x = vertexBuffer[i + 0];
+        vertex2.y = vertexBuffer[i + 1];
+        vertex2.z = vertexBuffer[i + 2];
+        const u = azimuth(vertex2) / 2 / Math.PI + 0.5;
+        const v2 = inclination(vertex2) / Math.PI + 0.5;
+        uvBuffer.push(u, 1 - v2);
+      }
+      correctUVs();
+      correctSeam();
+    }
+    function correctSeam() {
+      for (let i = 0; i < uvBuffer.length; i += 6) {
+        const x0 = uvBuffer[i + 0];
+        const x1 = uvBuffer[i + 2];
+        const x2 = uvBuffer[i + 4];
+        const max = Math.max(x0, x1, x2);
+        const min = Math.min(x0, x1, x2);
+        if (max > 0.9 && min < 0.1) {
+          if (x0 < 0.2) uvBuffer[i + 0] += 1;
+          if (x1 < 0.2) uvBuffer[i + 2] += 1;
+          if (x2 < 0.2) uvBuffer[i + 4] += 1;
+        }
+      }
+    }
+    function pushVertex(vertex2) {
+      vertexBuffer.push(vertex2.x, vertex2.y, vertex2.z);
+    }
+    function getVertexByIndex(index, vertex2) {
+      const stride = index * 3;
+      vertex2.x = vertices[stride + 0];
+      vertex2.y = vertices[stride + 1];
+      vertex2.z = vertices[stride + 2];
+    }
+    function correctUVs() {
+      const a = new Vector3();
+      const b = new Vector3();
+      const c = new Vector3();
+      const centroid = new Vector3();
+      const uvA = new Vector2();
+      const uvB = new Vector2();
+      const uvC = new Vector2();
+      for (let i = 0, j = 0; i < vertexBuffer.length; i += 9, j += 6) {
+        a.set(vertexBuffer[i + 0], vertexBuffer[i + 1], vertexBuffer[i + 2]);
+        b.set(vertexBuffer[i + 3], vertexBuffer[i + 4], vertexBuffer[i + 5]);
+        c.set(vertexBuffer[i + 6], vertexBuffer[i + 7], vertexBuffer[i + 8]);
+        uvA.set(uvBuffer[j + 0], uvBuffer[j + 1]);
+        uvB.set(uvBuffer[j + 2], uvBuffer[j + 3]);
+        uvC.set(uvBuffer[j + 4], uvBuffer[j + 5]);
+        centroid.copy(a).add(b).add(c).divideScalar(3);
+        const azi = azimuth(centroid);
+        correctUV(uvA, j + 0, a, azi);
+        correctUV(uvB, j + 2, b, azi);
+        correctUV(uvC, j + 4, c, azi);
+      }
+    }
+    function correctUV(uv, stride, vector, azimuth2) {
+      if (azimuth2 < 0 && uv.x === 1) {
+        uvBuffer[stride] = uv.x - 1;
+      }
+      if (vector.x === 0 && vector.z === 0) {
+        uvBuffer[stride] = azimuth2 / 2 / Math.PI + 0.5;
+      }
+    }
+    function azimuth(vector) {
+      return Math.atan2(vector.z, -vector.x);
+    }
+    function inclination(vector) {
+      return Math.atan2(-vector.y, Math.sqrt(vector.x * vector.x + vector.z * vector.z));
+    }
+  }
+  copy(source) {
+    super.copy(source);
+    this.parameters = Object.assign({}, source.parameters);
+    return this;
+  }
+  /**
+   * Factory method for creating an instance of this class from the given
+   * JSON object.
+   *
+   * @param {Object} data - A JSON object representing the serialized geometry.
+   * @return {PolyhedronGeometry} A new instance.
+   */
+  static fromJSON(data) {
+    return new _PolyhedronGeometry(data.vertices, data.indices, data.radius, data.details);
+  }
+};
 var Curve = class {
   /**
    * Constructs a new curve.
@@ -16643,6 +16855,248 @@ function toJSON$1(shapes, options, data) {
   if (options.extrudePath !== void 0) data.options.extrudePath = options.extrudePath.toJSON();
   return data;
 }
+var IcosahedronGeometry = class _IcosahedronGeometry extends PolyhedronGeometry {
+  /**
+   * Constructs a new icosahedron geometry.
+   *
+   * @param {number} [radius=1] - Radius of the icosahedron.
+   * @param {number} [detail=0] - Setting this to a value greater than `0` adds vertices making it no longer a icosahedron.
+   */
+  constructor(radius = 1, detail = 0) {
+    const t = (1 + Math.sqrt(5)) / 2;
+    const vertices = [
+      -1,
+      t,
+      0,
+      1,
+      t,
+      0,
+      -1,
+      -t,
+      0,
+      1,
+      -t,
+      0,
+      0,
+      -1,
+      t,
+      0,
+      1,
+      t,
+      0,
+      -1,
+      -t,
+      0,
+      1,
+      -t,
+      t,
+      0,
+      -1,
+      t,
+      0,
+      1,
+      -t,
+      0,
+      -1,
+      -t,
+      0,
+      1
+    ];
+    const indices = [
+      0,
+      11,
+      5,
+      0,
+      5,
+      1,
+      0,
+      1,
+      7,
+      0,
+      7,
+      10,
+      0,
+      10,
+      11,
+      1,
+      5,
+      9,
+      5,
+      11,
+      4,
+      11,
+      10,
+      2,
+      10,
+      7,
+      6,
+      7,
+      1,
+      8,
+      3,
+      9,
+      4,
+      3,
+      4,
+      2,
+      3,
+      2,
+      6,
+      3,
+      6,
+      8,
+      3,
+      8,
+      9,
+      4,
+      9,
+      5,
+      2,
+      4,
+      11,
+      6,
+      2,
+      10,
+      8,
+      6,
+      7,
+      9,
+      8,
+      1
+    ];
+    super(vertices, indices, radius, detail);
+    this.type = "IcosahedronGeometry";
+    this.parameters = {
+      radius,
+      detail
+    };
+  }
+  /**
+   * Factory method for creating an instance of this class from the given
+   * JSON object.
+   *
+   * @param {Object} data - A JSON object representing the serialized geometry.
+   * @return {IcosahedronGeometry} A new instance.
+   */
+  static fromJSON(data) {
+    return new _IcosahedronGeometry(data.radius, data.detail);
+  }
+};
+var LatheGeometry = class _LatheGeometry extends BufferGeometry {
+  /**
+   * Constructs a new lathe geometry.
+   *
+   * @param {Array<Vector2|Vector3>} [points] - An array of points in 2D space. The x-coordinate of each point
+   * must be greater than zero.
+   * @param {number} [segments=12] - The number of circumference segments to generate.
+   * @param {number} [phiStart=0] - The starting angle in radians.
+   * @param {number} [phiLength=Math.PI*2] - The radian (0 to 2PI) range of the lathed section 2PI is a
+   * closed lathe, less than 2PI is a portion.
+   */
+  constructor(points = [new Vector2(0, -0.5), new Vector2(0.5, 0), new Vector2(0, 0.5)], segments = 12, phiStart = 0, phiLength = Math.PI * 2) {
+    super();
+    this.type = "LatheGeometry";
+    this.parameters = {
+      points,
+      segments,
+      phiStart,
+      phiLength
+    };
+    segments = Math.floor(segments);
+    phiLength = clamp(phiLength, 0, Math.PI * 2);
+    const indices = [];
+    const vertices = [];
+    const uvs = [];
+    const initNormals = [];
+    const normals = [];
+    const inverseSegments = 1 / segments;
+    const vertex2 = new Vector3();
+    const uv = new Vector2();
+    const normal = new Vector3();
+    const curNormal = new Vector3();
+    const prevNormal = new Vector3();
+    let dx = 0;
+    let dy = 0;
+    for (let j = 0; j <= points.length - 1; j++) {
+      switch (j) {
+        case 0:
+          dx = points[j + 1].x - points[j].x;
+          dy = points[j + 1].y - points[j].y;
+          normal.x = dy * 1;
+          normal.y = -dx;
+          normal.z = dy * 0;
+          prevNormal.copy(normal);
+          normal.normalize();
+          initNormals.push(normal.x, normal.y, normal.z);
+          break;
+        case points.length - 1:
+          initNormals.push(prevNormal.x, prevNormal.y, prevNormal.z);
+          break;
+        default:
+          dx = points[j + 1].x - points[j].x;
+          dy = points[j + 1].y - points[j].y;
+          normal.x = dy * 1;
+          normal.y = -dx;
+          normal.z = dy * 0;
+          curNormal.copy(normal);
+          normal.x += prevNormal.x;
+          normal.y += prevNormal.y;
+          normal.z += prevNormal.z;
+          normal.normalize();
+          initNormals.push(normal.x, normal.y, normal.z);
+          prevNormal.copy(curNormal);
+      }
+    }
+    for (let i = 0; i <= segments; i++) {
+      const phi = phiStart + i * inverseSegments * phiLength;
+      const sin = Math.sin(phi);
+      const cos = Math.cos(phi);
+      for (let j = 0; j <= points.length - 1; j++) {
+        vertex2.x = points[j].x * sin;
+        vertex2.y = points[j].y;
+        vertex2.z = points[j].x * cos;
+        vertices.push(vertex2.x, vertex2.y, vertex2.z);
+        uv.x = i / segments;
+        uv.y = j / (points.length - 1);
+        uvs.push(uv.x, uv.y);
+        const x = initNormals[3 * j + 0] * sin;
+        const y = initNormals[3 * j + 1];
+        const z = initNormals[3 * j + 0] * cos;
+        normals.push(x, y, z);
+      }
+    }
+    for (let i = 0; i < segments; i++) {
+      for (let j = 0; j < points.length - 1; j++) {
+        const base3 = j + i * points.length;
+        const a = base3;
+        const b = base3 + points.length;
+        const c = base3 + points.length + 1;
+        const d = base3 + 1;
+        indices.push(a, b, d);
+        indices.push(c, d, b);
+      }
+    }
+    this.setIndex(indices);
+    this.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+    this.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
+    this.setAttribute("normal", new Float32BufferAttribute(normals, 3));
+  }
+  copy(source) {
+    super.copy(source);
+    this.parameters = Object.assign({}, source.parameters);
+    return this;
+  }
+  /**
+   * Factory method for creating an instance of this class from the given
+   * JSON object.
+   *
+   * @param {Object} data - A JSON object representing the serialized geometry.
+   * @return {LatheGeometry} A new instance.
+   */
+  static fromJSON(data) {
+    return new _LatheGeometry(data.points, data.segments, data.phiStart, data.phiLength);
+  }
+};
 var PlaneGeometry = class _PlaneGeometry extends BufferGeometry {
   /**
    * Constructs a new plane geometry.
@@ -16878,6 +17332,195 @@ var SphereGeometry = class _SphereGeometry extends BufferGeometry {
    */
   static fromJSON(data) {
     return new _SphereGeometry(data.radius, data.widthSegments, data.heightSegments, data.phiStart, data.phiLength, data.thetaStart, data.thetaLength);
+  }
+};
+var TorusGeometry = class _TorusGeometry extends BufferGeometry {
+  /**
+   * Constructs a new torus geometry.
+   *
+   * @param {number} [radius=1] - Radius of the torus, from the center of the torus to the center of the tube.
+   * @param {number} [tube=0.4] - Radius of the tube. Must be smaller than `radius`.
+   * @param {number} [radialSegments=12] - The number of radial segments.
+   * @param {number} [tubularSegments=48] - The number of tubular segments.
+   * @param {number} [arc=Math.PI*2] - Central angle in radians.
+   */
+  constructor(radius = 1, tube = 0.4, radialSegments = 12, tubularSegments = 48, arc = Math.PI * 2) {
+    super();
+    this.type = "TorusGeometry";
+    this.parameters = {
+      radius,
+      tube,
+      radialSegments,
+      tubularSegments,
+      arc
+    };
+    radialSegments = Math.floor(radialSegments);
+    tubularSegments = Math.floor(tubularSegments);
+    const indices = [];
+    const vertices = [];
+    const normals = [];
+    const uvs = [];
+    const center = new Vector3();
+    const vertex2 = new Vector3();
+    const normal = new Vector3();
+    for (let j = 0; j <= radialSegments; j++) {
+      for (let i = 0; i <= tubularSegments; i++) {
+        const u = i / tubularSegments * arc;
+        const v2 = j / radialSegments * Math.PI * 2;
+        vertex2.x = (radius + tube * Math.cos(v2)) * Math.cos(u);
+        vertex2.y = (radius + tube * Math.cos(v2)) * Math.sin(u);
+        vertex2.z = tube * Math.sin(v2);
+        vertices.push(vertex2.x, vertex2.y, vertex2.z);
+        center.x = radius * Math.cos(u);
+        center.y = radius * Math.sin(u);
+        normal.subVectors(vertex2, center).normalize();
+        normals.push(normal.x, normal.y, normal.z);
+        uvs.push(i / tubularSegments);
+        uvs.push(j / radialSegments);
+      }
+    }
+    for (let j = 1; j <= radialSegments; j++) {
+      for (let i = 1; i <= tubularSegments; i++) {
+        const a = (tubularSegments + 1) * j + i - 1;
+        const b = (tubularSegments + 1) * (j - 1) + i - 1;
+        const c = (tubularSegments + 1) * (j - 1) + i;
+        const d = (tubularSegments + 1) * j + i;
+        indices.push(a, b, d);
+        indices.push(b, c, d);
+      }
+    }
+    this.setIndex(indices);
+    this.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+    this.setAttribute("normal", new Float32BufferAttribute(normals, 3));
+    this.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
+  }
+  copy(source) {
+    super.copy(source);
+    this.parameters = Object.assign({}, source.parameters);
+    return this;
+  }
+  /**
+   * Factory method for creating an instance of this class from the given
+   * JSON object.
+   *
+   * @param {Object} data - A JSON object representing the serialized geometry.
+   * @return {TorusGeometry} A new instance.
+   */
+  static fromJSON(data) {
+    return new _TorusGeometry(data.radius, data.tube, data.radialSegments, data.tubularSegments, data.arc);
+  }
+};
+var TubeGeometry = class _TubeGeometry extends BufferGeometry {
+  /**
+   * Constructs a new tube geometry.
+   *
+   * @param {Curve} [path=QuadraticBezierCurve3] - A 3D curve defining the path of the tube.
+   * @param {number} [tubularSegments=64] - The number of segments that make up the tube.
+   * @param {number} [radius=1] -The radius of the tube.
+   * @param {number} [radialSegments=8] - The number of segments that make up the cross-section.
+   * @param {boolean} [closed=false] - Whether the tube is closed or not.
+   */
+  constructor(path = new QuadraticBezierCurve3(new Vector3(-1, -1, 0), new Vector3(-1, 1, 0), new Vector3(1, 1, 0)), tubularSegments = 64, radius = 1, radialSegments = 8, closed = false) {
+    super();
+    this.type = "TubeGeometry";
+    this.parameters = {
+      path,
+      tubularSegments,
+      radius,
+      radialSegments,
+      closed
+    };
+    const frames = path.computeFrenetFrames(tubularSegments, closed);
+    this.tangents = frames.tangents;
+    this.normals = frames.normals;
+    this.binormals = frames.binormals;
+    const vertex2 = new Vector3();
+    const normal = new Vector3();
+    const uv = new Vector2();
+    let P = new Vector3();
+    const vertices = [];
+    const normals = [];
+    const uvs = [];
+    const indices = [];
+    generateBufferData();
+    this.setIndex(indices);
+    this.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+    this.setAttribute("normal", new Float32BufferAttribute(normals, 3));
+    this.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
+    function generateBufferData() {
+      for (let i = 0; i < tubularSegments; i++) {
+        generateSegment(i);
+      }
+      generateSegment(closed === false ? tubularSegments : 0);
+      generateUVs();
+      generateIndices();
+    }
+    function generateSegment(i) {
+      P = path.getPointAt(i / tubularSegments, P);
+      const N = frames.normals[i];
+      const B = frames.binormals[i];
+      for (let j = 0; j <= radialSegments; j++) {
+        const v2 = j / radialSegments * Math.PI * 2;
+        const sin = Math.sin(v2);
+        const cos = -Math.cos(v2);
+        normal.x = cos * N.x + sin * B.x;
+        normal.y = cos * N.y + sin * B.y;
+        normal.z = cos * N.z + sin * B.z;
+        normal.normalize();
+        normals.push(normal.x, normal.y, normal.z);
+        vertex2.x = P.x + radius * normal.x;
+        vertex2.y = P.y + radius * normal.y;
+        vertex2.z = P.z + radius * normal.z;
+        vertices.push(vertex2.x, vertex2.y, vertex2.z);
+      }
+    }
+    function generateIndices() {
+      for (let j = 1; j <= tubularSegments; j++) {
+        for (let i = 1; i <= radialSegments; i++) {
+          const a = (radialSegments + 1) * (j - 1) + (i - 1);
+          const b = (radialSegments + 1) * j + (i - 1);
+          const c = (radialSegments + 1) * j + i;
+          const d = (radialSegments + 1) * (j - 1) + i;
+          indices.push(a, b, d);
+          indices.push(b, c, d);
+        }
+      }
+    }
+    function generateUVs() {
+      for (let i = 0; i <= tubularSegments; i++) {
+        for (let j = 0; j <= radialSegments; j++) {
+          uv.x = i / tubularSegments;
+          uv.y = j / radialSegments;
+          uvs.push(uv.x, uv.y);
+        }
+      }
+    }
+  }
+  copy(source) {
+    super.copy(source);
+    this.parameters = Object.assign({}, source.parameters);
+    return this;
+  }
+  toJSON() {
+    const data = super.toJSON();
+    data.path = this.parameters.path.toJSON();
+    return data;
+  }
+  /**
+   * Factory method for creating an instance of this class from the given
+   * JSON object.
+   *
+   * @param {Object} data - A JSON object representing the serialized geometry.
+   * @return {TubeGeometry} A new instance.
+   */
+  static fromJSON(data) {
+    return new _TubeGeometry(
+      new Curves[data.path.type]().fromJSON(data.path),
+      data.tubularSegments,
+      data.radius,
+      data.radialSegments,
+      data.closed
+    );
   }
 };
 var RawShaderMaterial = class extends ShaderMaterial {
@@ -30596,7 +31239,7 @@ function clip(P, N, axis, at, sign2) {
 }
 function shatter(g, depth, seed) {
   let s = seed;
-  const rnd4 = () => (s = s * 16807 % 2147483647) / 2147483647, A = g.attributes, n = A.position.count, S3 = 10, all = new Float32Array(n * S3);
+  const rnd5 = () => (s = s * 16807 % 2147483647) / 2147483647, A = g.attributes, n = A.position.count, S3 = 10, all = new Float32Array(n * S3);
   for (let i = 0; i < n; i++) {
     for (let k = 0; k < 3; k++) {
       all[i * S3 + k] = A.position.array[i * 3 + k];
@@ -30610,7 +31253,7 @@ function shatter(g, depth, seed) {
       mn[k] = Math.min(mn[k], a[i + k]);
       mx[k] = Math.max(mx[k], a[i + k]);
     }
-    const sz = mn.map((m, k) => mx[k] - m), N = sz.map((z) => (rnd4() - 0.5) * z), l = Math.hypot(...N) || 1, D4 = N.reduce((q2, v2, k) => q2 + v2 / l * (mn[k] + sz[k] * (0.38 + rnd4() * 0.24)), 0), d = (i) => (a[i] * N[0] + a[i + 1] * N[1] + a[i + 2] * N[2]) / l - D4;
+    const sz = mn.map((m, k) => mx[k] - m), N = sz.map((z) => (rnd5() - 0.5) * z), l = Math.hypot(...N) || 1, D4 = N.reduce((q2, v2, k) => q2 + v2 / l * (mn[k] + sz[k] * (0.38 + rnd5() * 0.24)), 0), d = (i) => (a[i] * N[0] + a[i + 1] * N[1] + a[i + 2] * N[2]) / l - D4;
     return [1, -1].map((sg) => {
       const o = [];
       for (let t = 0; t < a.length; t += S3 * 3) {
@@ -30667,6 +31310,406 @@ function plastic(color, u, o = {}) {
   return m;
 }
 
+// ../../meshy/mecha-duel/node_modules/three/examples/jsm/utils/BufferGeometryUtils.js
+function mergeGeometries(geometries, useGroups = false) {
+  const isIndexed = geometries[0].index !== null;
+  const attributesUsed = new Set(Object.keys(geometries[0].attributes));
+  const morphAttributesUsed = new Set(Object.keys(geometries[0].morphAttributes));
+  const attributes = {};
+  const morphAttributes = {};
+  const morphTargetsRelative = geometries[0].morphTargetsRelative;
+  const mergedGeometry = new BufferGeometry();
+  let offset = 0;
+  for (let i = 0; i < geometries.length; ++i) {
+    const geometry = geometries[i];
+    let attributesCount = 0;
+    if (isIndexed !== (geometry.index !== null)) {
+      console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + ". All geometries must have compatible attributes; make sure index attribute exists among all geometries, or in none of them.");
+      return null;
+    }
+    for (const name in geometry.attributes) {
+      if (!attributesUsed.has(name)) {
+        console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + '. All geometries must have compatible attributes; make sure "' + name + '" attribute exists among all geometries, or in none of them.');
+        return null;
+      }
+      if (attributes[name] === void 0) attributes[name] = [];
+      attributes[name].push(geometry.attributes[name]);
+      attributesCount++;
+    }
+    if (attributesCount !== attributesUsed.size) {
+      console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + ". Make sure all geometries have the same number of attributes.");
+      return null;
+    }
+    if (morphTargetsRelative !== geometry.morphTargetsRelative) {
+      console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + ". .morphTargetsRelative must be consistent throughout all geometries.");
+      return null;
+    }
+    for (const name in geometry.morphAttributes) {
+      if (!morphAttributesUsed.has(name)) {
+        console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + ".  .morphAttributes must be consistent throughout all geometries.");
+        return null;
+      }
+      if (morphAttributes[name] === void 0) morphAttributes[name] = [];
+      morphAttributes[name].push(geometry.morphAttributes[name]);
+    }
+    if (useGroups) {
+      let count;
+      if (isIndexed) {
+        count = geometry.index.count;
+      } else if (geometry.attributes.position !== void 0) {
+        count = geometry.attributes.position.count;
+      } else {
+        console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + ". The geometry must have either an index or a position attribute");
+        return null;
+      }
+      mergedGeometry.addGroup(offset, count, i);
+      offset += count;
+    }
+  }
+  if (isIndexed) {
+    let indexOffset = 0;
+    const mergedIndex = [];
+    for (let i = 0; i < geometries.length; ++i) {
+      const index = geometries[i].index;
+      for (let j = 0; j < index.count; ++j) {
+        mergedIndex.push(index.getX(j) + indexOffset);
+      }
+      indexOffset += geometries[i].attributes.position.count;
+    }
+    mergedGeometry.setIndex(mergedIndex);
+  }
+  for (const name in attributes) {
+    const mergedAttribute = mergeAttributes(attributes[name]);
+    if (!mergedAttribute) {
+      console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed while trying to merge the " + name + " attribute.");
+      return null;
+    }
+    mergedGeometry.setAttribute(name, mergedAttribute);
+  }
+  for (const name in morphAttributes) {
+    const numMorphTargets = morphAttributes[name][0].length;
+    if (numMorphTargets === 0) break;
+    mergedGeometry.morphAttributes = mergedGeometry.morphAttributes || {};
+    mergedGeometry.morphAttributes[name] = [];
+    for (let i = 0; i < numMorphTargets; ++i) {
+      const morphAttributesToMerge = [];
+      for (let j = 0; j < morphAttributes[name].length; ++j) {
+        morphAttributesToMerge.push(morphAttributes[name][j][i]);
+      }
+      const mergedMorphAttribute = mergeAttributes(morphAttributesToMerge);
+      if (!mergedMorphAttribute) {
+        console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed while trying to merge the " + name + " morphAttribute.");
+        return null;
+      }
+      mergedGeometry.morphAttributes[name].push(mergedMorphAttribute);
+    }
+  }
+  return mergedGeometry;
+}
+function mergeAttributes(attributes) {
+  let TypedArray;
+  let itemSize;
+  let normalized;
+  let gpuType = -1;
+  let arrayLength = 0;
+  for (let i = 0; i < attributes.length; ++i) {
+    const attribute = attributes[i];
+    if (TypedArray === void 0) TypedArray = attribute.array.constructor;
+    if (TypedArray !== attribute.array.constructor) {
+      console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.array must be of consistent array types across matching attributes.");
+      return null;
+    }
+    if (itemSize === void 0) itemSize = attribute.itemSize;
+    if (itemSize !== attribute.itemSize) {
+      console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.itemSize must be consistent across matching attributes.");
+      return null;
+    }
+    if (normalized === void 0) normalized = attribute.normalized;
+    if (normalized !== attribute.normalized) {
+      console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.normalized must be consistent across matching attributes.");
+      return null;
+    }
+    if (gpuType === -1) gpuType = attribute.gpuType;
+    if (gpuType !== attribute.gpuType) {
+      console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.gpuType must be consistent across matching attributes.");
+      return null;
+    }
+    arrayLength += attribute.count * itemSize;
+  }
+  const array = new TypedArray(arrayLength);
+  const result = new BufferAttribute(array, itemSize, normalized);
+  let offset = 0;
+  for (let i = 0; i < attributes.length; ++i) {
+    const attribute = attributes[i];
+    if (attribute.isInterleavedBufferAttribute) {
+      const tupleOffset = offset / itemSize;
+      for (let j = 0, l = attribute.count; j < l; j++) {
+        for (let c = 0; c < itemSize; c++) {
+          const value = attribute.getComponent(j, c);
+          result.setComponent(j + tupleOffset, c, value);
+        }
+      }
+    } else {
+      array.set(attribute.array, offset);
+    }
+    offset += attribute.count * itemSize;
+  }
+  if (gpuType !== void 0) {
+    result.gpuType = gpuType;
+  }
+  return result;
+}
+
+// ../../meshy/mecha-duel/src/xmas.js
+var XMAS = true;
+var TAU = Math.PI * 2;
+var RED = "#c5281f";
+var WHITE = "#f4f1e8";
+var GREEN = "#2c7a45";
+var GOLD = "#f0b93a";
+var LIT = ["#ff4a38", "#ffd05a", "#4fe08a", "#5ab8ff"];
+var sd = 7;
+var rnd = (a = 0, b = 1) => a + (sd = sd * 16807 % 2147483647) / 2147483647 * (b - a);
+var tint = (g, c) => {
+  g = g.index ? g.toNonIndexed() : g;
+  for (const k of Object.keys(g.attributes)) if (k !== "position" && k !== "normal") g.deleteAttribute(k);
+  const n = g.attributes.position.count, a = new Float32Array(n * 3), q2 = new Color(c);
+  for (let i = 0; i < n; i++) q2.toArray(a, i * 3);
+  g.setAttribute("color", new BufferAttribute(a, 3));
+  return g;
+};
+var vmat = (o = {}) => new MeshStandardMaterial({ vertexColors: true, roughness: 0.7, envMapIntensity: 0.5, ...o });
+var stripes = (a, b, rx, ry) => {
+  const c = document.createElement("canvas");
+  c.width = c.height = 64;
+  const x = c.getContext("2d");
+  x.fillStyle = a;
+  x.fillRect(0, 0, 64, 64);
+  x.fillStyle = b;
+  for (const o of [-64, 0, 64]) {
+    x.beginPath();
+    x.moveTo(o, 64);
+    x.lineTo(o + 64, 0);
+    x.lineTo(o + 96, 0);
+    x.lineTo(o + 32, 64);
+    x.fill();
+  }
+  const t = new CanvasTexture(c);
+  t.wrapS = t.wrapT = RepeatWrapping;
+  t.repeat.set(rx, ry);
+  t.colorSpace = SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+};
+function hatGeo(k) {
+  const pts = [], N = 12, H2 = 2.1;
+  for (let i = 0; i <= N; i++) pts.push(new Vector2(Math.max(0.1, 0.96 * (1 - i / N) ** 0.85), i / N * H2));
+  const cone = new LatheGeometry(pts, 28), p = cone.attributes.position, bend = (y) => {
+    const t = Math.max(0, y / H2);
+    return [1.25 * t ** 2.2, y - 0.95 * t ** 3];
+  };
+  for (let i = 0; i < p.count; i++) {
+    const [dx, y] = bend(p.getY(i));
+    p.setX(i, p.getX(i) + dx);
+    p.setY(i, y);
+  }
+  cone.computeVertexNormals();
+  const [px2, py2] = bend(H2), out = [tint(cone, RED), tint(new IcosahedronGeometry(0.34, 2).translate(px2, py2, 0), WHITE)];
+  for (let i = 0; i < 14; i++) {
+    const a = i / 14 * TAU;
+    out.push(tint(new IcosahedronGeometry(0.3, 1).translate(Math.cos(a) * 0.98, 0.04 + i % 2 * 0.05, Math.sin(a) * 0.98), WHITE));
+  }
+  return mergeGeometries(out).scale(k, k, k);
+}
+function antlerGeo() {
+  const out = [];
+  for (const s of [1, -1]) {
+    const V4 = (x, y, z) => new Vector3(x * s, y, z), tube = (l, r) => out.push(tint(new TubeGeometry(new CatmullRomCurve3(l), 14, r, 8), "#c08a4e"), tint(new IcosahedronGeometry(r, 1).translate(l.at(-1).x, l.at(-1).y, l.at(-1).z), "#c08a4e"));
+    tube([V4(9, -6, 0), V4(20, 12, -2), V4(36, 26, -4), V4(40, 52, -2)], 4.2);
+    tube([V4(21, 13, -2), V4(24, 26, 4), V4(20, 38, 8)], 3.2);
+    tube([V4(35, 25, -4), V4(48, 32, 0), V4(56, 44, 4)], 3.2);
+  }
+  out.push(tint(new TorusGeometry(9, 3, 8, 20).rotateX(Math.PI / 2).translate(0, -3, 0), GREEN));
+  for (let i = 0; i < 4; i++) out.push(tint(new IcosahedronGeometry(2.8, 1).translate(Math.cos(i * 1.57 + 0.7) * 10, -1, Math.sin(i * 1.57 + 0.7) * 10), i % 2 ? RED : GOLD));
+  return mergeGeometries(out);
+}
+var vtx = vmat;
+function gift(kind) {
+  const [c, r] = kind ? [GREEN, GOLD] : [RED, GOLD], b = (w, h, d, y, q2) => tint(new BoxGeometry(w, h, d).translate(0, y, 0), q2);
+  return new Mesh(mergeGeometries([b(2.3, 1.25, 2.3, 0.625, c), b(2.5, 0.3, 2.5, 1.15, c), b(0.42, 1.33, 2.54, 0.66, r), b(2.54, 1.33, 0.42, 0.66, r)]), vmat({ roughness: 0.5, emissive: c, emissiveIntensity: 0.12 }));
+}
+function frostBed(x, N) {
+  for (const [a, b, c, d] of [[0, 0, 0, 1], [0, 0, 1, 0], [N, N, N, N - 1], [N, N, N - 1, N]]) {
+    const g = x.createLinearGradient(a, b, a + (c - a) * N * 0.17, b + (d - b) * N * 0.17);
+    g.addColorStop(0, "rgba(244,248,250,.85)");
+    g.addColorStop(0.4, "rgba(240,246,250,.28)");
+    g.addColorStop(1, "rgba(240,246,250,0)");
+    x.fillStyle = g;
+    x.fillRect(0, 0, N, N);
+  }
+  x.save();
+  x.fillStyle = x.strokeStyle = "rgba(244,238,224,.5)";
+  x.textAlign = "center";
+  x.font = '900 58px "Arial Black",sans-serif';
+  const s = "MERRY CHRISTMAS ✦ 2026 ✦ ";
+  for (const o of [0, Math.PI]) [...s].forEach((ch, i) => {
+    x.save();
+    x.translate(N / 2, N / 2);
+    x.rotate(o + (i - s.length / 2) * (Math.PI / s.length));
+    x.fillText(ch, 0, -N / 54 * 7.1);
+    x.restore();
+  });
+  x.lineCap = "round";
+  for (const [cx, cy, r] of [[0.2, 0.27, 88], [0.82, 0.7, 104], [0.76, 0.2, 66], [0.25, 0.8, 72], [0.5, 0.14, 50], [0.5, 0.87, 56]]) {
+    x.lineWidth = r * 0.09;
+    for (let i = 0; i < 6; i++) {
+      x.save();
+      x.translate(cx * N, cy * N);
+      x.rotate(i * TAU / 6);
+      x.beginPath();
+      x.moveTo(0, 0);
+      x.lineTo(0, -r);
+      for (const k of [0.45, 0.72]) {
+        x.moveTo(-r * 0.24, -r * (k + 0.2));
+        x.lineTo(0, -r * k);
+        x.lineTo(r * 0.24, -r * (k + 0.2));
+      }
+      x.stroke();
+      x.restore();
+    }
+  }
+  x.restore();
+}
+function decorate(A, scene2, HALF2, lite) {
+  const snowM = new MeshStandardMaterial({ color: "#c3ced6", roughness: 0.95, envMapIntensity: 0.4 }), o = new Object3D(), ball = new IcosahedronGeometry(1, 2);
+  const n = 104, dr = new InstancedMesh(ball, snowM, n);
+  for (let i = 0; i < n; i++) {
+    const s = i % 4, u = ((i >> 2) + rnd(0.1, 0.9)) / 26 * 2 - 1, e = HALF2 + rnd(0.75, 1.5), l = u * (HALF2 + 1);
+    o.position.set(s < 2 ? l : (s - 2.5) * 2 * e, 0, s < 2 ? (s - 0.5) * 2 * e : l);
+    o.scale.set(rnd(1, 2.1), rnd(0.3, 0.75), rnd(1, 2));
+    o.rotation.set(0, rnd(0, 6), 0);
+    if (s < 2) o.scale.z = Math.min(o.scale.z, 1.1);
+    else {
+      o.rotation.y = 0;
+      o.scale.x = Math.min(o.scale.x, 1.1);
+    }
+    if (s < 2) o.rotation.y = 0;
+    o.updateMatrix();
+    dr.setMatrixAt(i, o.matrix);
+  }
+  dr.receiveShadow = true;
+  scene2.add(dr);
+  const R3 = 1.25, path = [[0, 0], [0, 2.6], [0, 5.2]].map(([x, y]) => new Vector3(x, y, 0));
+  for (let i = 1; i <= 7; i++) {
+    const a = Math.PI - i / 7 * Math.PI * 1.05;
+    path.push(new Vector3(R3 + Math.cos(a) * R3, 5.2 + Math.sin(a) * R3, 0));
+  }
+  const cg = new TubeGeometry(new CatmullRomCurve3(path), 60, 0.38, 14), cm = new MeshStandardMaterial({ map: stripes(WHITE, RED, 9, 1), roughness: 0.35 });
+  for (const [x, z] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+    const m = new Mesh(cg, cm);
+    m.position.set(x * (HALF2 + 0.3), 0.3, z * (HALF2 + 0.3));
+    m.rotation.y = Math.atan2(z, -x);
+    m.castShadow = true;
+    scene2.add(m);
+  }
+  for (const c of A.covers) {
+    const g2 = [];
+    for (let i = 0; i < 15; i++) {
+      const a = i * 2.4, r = Math.sqrt(i / 15) * 1.6;
+      g2.push(tint(new IcosahedronGeometry(1, 1).scale(rnd(0.6, 0.85), rnd(0.2, 0.34), rnd(0.6, 0.85)).translate(Math.cos(a) * r, 0, Math.sin(a) * r), "#c3ced6"));
+    }
+    const m = c.cap = new Mesh(mergeGeometries(g2), vmat({ roughness: 0.9, transparent: true }));
+    m.castShadow = m.receiveShadow = true;
+    m.position.y = 3.93;
+    c.g.add(m);
+    c.sp[0].userData.mats.push(m.material);
+  }
+  const T0 = [], LA = [], LB = [];
+  T0.push(tint(new CylinderGeometry(0.9, 1.1, 4, 10).translate(0, 2, 0), "#5a3a24"));
+  for (let k = 0; k < 5; k++) {
+    const r = 6.6 - k * 1.15, y = 5.4 + k * 3.5, h = 5.4 - k * 0.35;
+    T0.push(tint(new ConeGeometry(r, h, 18).translate(0, y, 0), k % 2 ? "#256b3d" : "#2c7a45"));
+    T0.push(tint(new CylinderGeometry(r * 0.82, r * 1.01, 0.55, 18).translate(0, y - h / 2 + 0.3, 0), "#e6eef0"));
+    for (let i = 0, m = 9 - k; i < m; i++) {
+      const a = i / m * TAU + k, q2 = tint(new IcosahedronGeometry(0.42, 1).translate(Math.cos(a) * r * 0.72, y - h * 0.18, Math.sin(a) * r * 0.72), LIT[(i + k) % 4]);
+      (i % 2 ? LA : LB).push(q2);
+    }
+  }
+  const st = new Shape();
+  for (let i = 0; i < 10; i++) {
+    const a = i / 10 * TAU + Math.PI / 2, r = i % 2 ? 0.75 : 1.8;
+    st[i ? "lineTo" : "moveTo"](Math.cos(a) * r, Math.sin(a) * r);
+  }
+  LA.push(tint(new ExtrudeGeometry(st, { depth: 0.5, bevelEnabled: false }).translate(0, 23.6, -0.25), "#ffd34d"));
+  const lit = () => new MeshBasicMaterial({ vertexColors: true }), TN = 12, tr = new InstancedMesh(mergeGeometries(T0), vmat({ roughness: 0.8 }), TN), la = new InstancedMesh(mergeGeometries(LA), lit(), TN), lb = new InstancedMesh(mergeGeometries(LB), lit(), TN);
+  for (let i = 0; i < TN; i++) {
+    const a = i / TN * TAU + 0.26, r = 57 + i % 3 * 7, s = rnd(1, 1.35);
+    o.position.set(Math.cos(a) * r, -9, Math.sin(a) * r);
+    o.lookAt(0, -9, 0);
+    o.scale.setScalar(s);
+    o.updateMatrix();
+    for (const m of [tr, la, lb]) m.setMatrixAt(i, o.matrix);
+  }
+  scene2.add(tr, la, lb);
+  const P = [], wire = [], sag = (u) => 25 - Math.sin(u * Math.PI * 2 % Math.PI) * 4.5;
+  for (let s = 0; s < 4; s++) for (let i = 0; i <= 36; i++) {
+    const u = i / 36, l = (u * 2 - 1) * 35.4, y = sag(u), q2 = s < 2 ? [l, y, (s - 0.5) * 72] : [(s - 2.5) * 72, y, l];
+    if (i < 36) P.push(q2);
+    if (i) wire.push(...wire.last, ...q2);
+    wire.last = q2;
+  }
+  scene2.add(new LineSegments(new BufferGeometry().setAttribute("position", new Float32BufferAttribute(wire, 3)), new LineBasicMaterial({ color: "#17211c" })));
+  const bulbs = [0, 1].map((h) => {
+    const l = P.filter((_, i) => i % 2 === h), m = new InstancedMesh(new SphereGeometry(0.42, 10, 8).scale(1, 1.35, 1).translate(0, -0.5, 0), new MeshBasicMaterial(), l.length);
+    l.forEach((q2, i) => {
+      o.position.set(...q2);
+      o.rotation.set(0, 0, 0);
+      o.scale.setScalar(1);
+      o.updateMatrix();
+      m.setMatrixAt(i, o.matrix);
+      m.setColorAt(i, new Color(LIT[(i * 2 + h) % 4]));
+    });
+    scene2.add(m);
+    return m;
+  });
+  const N = lite ? 900 : 1900, ps = new Float32Array(N * 3), rs = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    ps.set([rnd(0, 70), rnd(0, 36), rnd(0, 70)], i * 3);
+    rs[i] = rnd();
+  }
+  const g = new BufferGeometry();
+  g.setAttribute("position", new BufferAttribute(ps, 3));
+  g.setAttribute("r", new BufferAttribute(rs, 1));
+  const sm = new ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { h: { value: 800 }, t: { value: 0 } }, vertexShader: "attribute float r;uniform float h,t;varying float a;void main(){vec3 b=vec3(70.,36.,70.),p=position;p.y-=t*(2.2+r*2.);p.x+=sin(t*.7+r*40.)*1.2+t*.8;p.z+=cos(t*.6+r*70.)*1.2;p=mod(p-cameraPosition,b)-b*.5+cameraPosition;vec4 m=modelViewMatrix*vec4(p,1.);float d=-m.z;a=smoothstep(3.,8.,d)*(1.-smoothstep(28.,36.,d))*(.55+.4*r)*step(0.,p.y);gl_Position=projectionMatrix*m;gl_PointSize=clamp((.13+.15*r)*h/max(d,.1),1.,60.);}", fragmentShader: "varying float a;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vec3(.93,.96,1.),a*smoothstep(1.,.3,d));}" });
+  const snow = new Points(g, sm);
+  snow.frustumCulled = false;
+  snow.renderOrder = 4;
+  scene2.add(snow);
+  return { snow: sm, update(t) {
+    sm.uniforms.t.value = t;
+    const k = Math.sin(t * 3.2) > 0 ? 1 : 0, A12 = 0.55 + k * 1.5, B1 = 2.05 - k * 1.5;
+    la.material.color.setScalar(A12);
+    lb.material.color.setScalar(B1);
+    bulbs[0].material.color.setScalar(A12);
+    bulbs[1].material.color.setScalar(B1);
+    for (const c of A.covers) {
+      c.cap.visible = c.n > 0;
+      c.cap.position.y = c.n * 1.31;
+    }
+  } };
+}
+var JINGLE = [[71, 1], [71, 1], [71, 2], [71, 1], [71, 1], [71, 2], [71, 1], [74, 1], [67, 1.5], [69, 0.5], [71, 4], [72, 1], [72, 1], [72, 1.5], [72, 0.5], [72, 1], [71, 1], [71, 1], [71, 0.5], [71, 0.5], [71, 1], [69, 1], [69, 1], [71, 1], [69, 2], [74, 2], [71, 1], [71, 1], [71, 2], [71, 1], [71, 1], [71, 2], [71, 1], [74, 1], [67, 1.5], [69, 0.5], [71, 4], [72, 1], [72, 1], [72, 1.5], [72, 0.5], [72, 1], [71, 1], [71, 1], [71, 0.5], [71, 0.5], [74, 1], [74, 1], [72, 1], [69, 1], [67, 4]];
+var JROOT = [43, 43, 43, 43, 36, 43, 45, 38, 43, 43, 43, 43, 36, 43, 38, 43];
+var JSTEP = (() => {
+  const s = {};
+  let b = 0;
+  for (const [n, d] of JINGLE) {
+    s[Math.round(b * 4)] = [n, d];
+    b += d;
+  }
+  return s;
+})();
+
 // ../../meshy/mecha-duel/src/model.js
 var S = 0.02;
 var HIP = 97.3;
@@ -30718,7 +31761,7 @@ var PALS = [
   { name: "赤蟹号", main: "#b52a2f", limb: "#3b3f45", acc: "#f0bf2d", shot: "#ff4a2e", pilot: "#ddd3bf" }
 ];
 var Model = class {
-  constructor(pal) {
+  constructor(pal, idx = 0) {
     this.pal = pal;
     const g = geos(), u = this.u = { flash: { value: new Color(0, 0, 0) }, hot: { value: 0 } };
     const M = plastic(pal.main, u, { double: true }), C2 = plastic(pal.limb, u, { double: true }), O = plastic(pal.acc, u), P = plastic(pal.pilot, { flash: { value: new Color(0.05, 0.045, 0.035) }, hot: { value: 0 } });
@@ -30751,6 +31794,13 @@ var Model = class {
     visor.position.set(0, 6, 1.15);
     visor.scale.set(1.15, 0.85, 1);
     this.pilot.add(visor);
+    if (XMAS) {
+      this.hat = add(c, idx ? antlerGeo() : hatGeo(25), vtx(), idx ? 0 : -14, idx ? 60 : 55, idx ? -8 : -10);
+      if (!idx) this.hat.geometry.rotateZ(0.22).rotateY(Math.PI);
+      const ph = new Mesh(hatGeo(6.6).rotateX(-0.12), vtx());
+      ph.position.set(0, 11.5, -5);
+      this.pilot.add(ph);
+    }
     this.door = grp(c, 0, 50.67, 28.26);
     this.doorM = add(this.door, g.door, M);
     this.ring = add(this.door, g.ring, O);
@@ -30950,7 +32000,7 @@ var Model = class {
 
 // ../../meshy/mecha-duel/src/fx.js
 var V = () => new Vector3();
-var rnd = (a, b) => a + Math.random() * (b - a);
+var rnd2 = (a, b) => a + Math.random() * (b - a);
 var UP = new Vector3(0, 1, 0);
 var Points2 = class {
   constructor(scene2, n, add) {
@@ -31027,8 +32077,8 @@ var Bits = class {
     p.v.copy(vel);
     p.s = size;
     p.l = p.L = life;
-    p.r.set(rnd(0, 6), rnd(0, 6), 0);
-    p.w.set(rnd(-9, 9), rnd(-9, 9), rnd(-9, 9));
+    p.r.set(rnd2(0, 6), rnd2(0, 6), 0);
+    p.w.set(rnd2(-9, 9), rnd2(-9, 9), rnd2(-9, 9));
     this.m.setColorAt(i, C.set(color).multiplyScalar(k));
     this.m.instanceColor.needsUpdate = true;
   }
@@ -31144,21 +32194,21 @@ var FX2 = class {
   }
   sparkBurst(pos, color, n, sp, dir) {
     for (let i = 0; i < n; i++) {
-      t1.set(rnd(-1, 1), rnd(-0.3, 1), rnd(-1, 1)).normalize().multiplyScalar(rnd(0.3, 1) * sp);
+      t1.set(rnd2(-1, 1), rnd2(-0.3, 1), rnd2(-1, 1)).normalize().multiplyScalar(rnd2(0.3, 1) * sp);
       if (dir) t1.addScaledVector(dir, sp * 0.6);
-      this.sparks.emit(pos, t1, rnd(0.08, 0.17), rnd(0.25, 0.6), color, 2.6);
+      this.sparks.emit(pos, t1, rnd2(0.08, 0.17), rnd2(0.25, 0.6), color, 2.6);
     }
   }
   debris(pos, color, n, sp, size = 0.2) {
-    for (let i = 0; i < n; i++) this.bits.emit(t2.copy(pos).add(t1.set(rnd(-0.4, 0.4), rnd(-0.4, 0.4), rnd(-0.4, 0.4))), t1.set(rnd(-1, 1), rnd(0.2, 1.3), rnd(-1, 1)).multiplyScalar(rnd(0.4, 1) * sp), rnd(0.5, 1.3) * size, rnd(1, 2.4), color);
+    for (let i = 0; i < n; i++) this.bits.emit(t2.copy(pos).add(t1.set(rnd2(-0.4, 0.4), rnd2(-0.4, 0.4), rnd2(-0.4, 0.4))), t1.set(rnd2(-1, 1), rnd2(0.2, 1.3), rnd2(-1, 1)).multiplyScalar(rnd2(0.4, 1) * sp), rnd2(0.5, 1.3) * size, rnd2(1, 2.4), color);
   }
   puff(pos, n, size, color = "#d8cdbb", sp = 2, alpha = 0.5, up = 1) {
-    for (let i = 0; i < n; i++) this.smoke.emit(t2.copy(pos).add(t1.set(rnd(-0.3, 0.3), rnd(-0.2, 0.3), rnd(-0.3, 0.3))), t1.set(rnd(-1, 1), rnd(0, 0.9), rnd(-1, 1)).multiplyScalar(sp), size * rnd(0.6, 1.2), rnd(0.5, 1.2), color, { grow: size * 1.4, alpha, drag: 2.2, up });
+    for (let i = 0; i < n; i++) this.smoke.emit(t2.copy(pos).add(t1.set(rnd2(-0.3, 0.3), rnd2(-0.2, 0.3), rnd2(-0.3, 0.3))), t1.set(rnd2(-1, 1), rnd2(0, 0.9), rnd2(-1, 1)).multiplyScalar(sp), size * rnd2(0.6, 1.2), rnd2(0.5, 1.2), color, { grow: size * 1.4, alpha, drag: 2.2, up });
   }
   boom(pos, k = 1, color = "#ff9a3c") {
     this.glow.emit(pos, t1.set(0, 0, 0), 4 * k, 0.13, "#fff3d8", { grow: 9 * k, alpha: 1.1 });
     this.glow.emit(pos, t1.set(0, 0, 0), 4 * k, 0.36, color, { grow: 4 * k, alpha: 0.9 });
-    for (let i = 0; i < 7 * k; i++) this.glow.emit(pos, t1.set(rnd(-1, 1), rnd(0, 1), rnd(-1, 1)).multiplyScalar(6 * k), rnd(1, 2.2) * k, rnd(0.2, 0.5), color, { grow: -2, drag: 4 });
+    for (let i = 0; i < 7 * k; i++) this.glow.emit(pos, t1.set(rnd2(-1, 1), rnd2(0, 1), rnd2(-1, 1)).multiplyScalar(6 * k), rnd2(1, 2.2) * k, rnd2(0.2, 0.5), color, { grow: -2, drag: 4 });
     this.sparkBurst(pos, color, 12 * k, 13 * k);
     this.puff(pos, 5 * k, 1.5 * k, "#5b5048", 3 * k, 0.55, 2);
     this.light(pos, color, 80 * k);
@@ -31342,9 +32392,9 @@ function createAreaLightMaterial(intensity) {
 
 // ../../meshy/mecha-duel/src/arena.js
 var HALF = 27;
-var TAU = Math.PI * 2;
-var rnd2 = (a, b) => a + Math.random() * (b - a);
-var FIL = ["#e8792b", "#1f7f86", "#efe6d2", "#d9483b", "#f0bf2d", "#5d8f4e", "#3b3f45", "#c86b9a"];
+var TAU2 = Math.PI * 2;
+var rnd3 = (a, b) => a + Math.random() * (b - a);
+var FIL = XMAS ? ["#c5281f", "#2c7a45", "#efe6d2", "#f0bf2d", "#c5281f", "#efe6d2", "#2c7a45", "#1f7f86"] : ["#e8792b", "#1f7f86", "#efe6d2", "#d9483b", "#f0bf2d", "#5d8f4e", "#3b3f45", "#c86b9a"];
 function bedTex() {
   const c = document.createElement("canvas");
   c.width = c.height = 2048;
@@ -31379,11 +32429,11 @@ function bedTex() {
   x.lineWidth = 10;
   x.strokeRect(26, 26, N - 52, N - 52);
   x.beginPath();
-  x.arc(N / 2, N / 2, P * 6, 0, TAU);
+  x.arc(N / 2, N / 2, P * 6, 0, TAU2);
   x.stroke();
   x.lineWidth = 4;
   x.beginPath();
-  x.arc(N / 2, N / 2, P * 6.5, 0, TAU);
+  x.arc(N / 2, N / 2, P * 6.5, 0, TAU2);
   x.stroke();
   x.font = '900 64px "Arial Black",sans-serif';
   x.textAlign = "center";
@@ -31397,14 +32447,15 @@ function bedTex() {
   x.fillText("⚠ HOT SURFACE  高温注意", 0, 0);
   x.restore();
   for (let i = 0; i < 26; i++) {
-    x.fillStyle = `rgba(38,20,8,${rnd2(0.03, 0.09)})`;
-    const s = rnd2(60, 220);
+    x.fillStyle = `rgba(38,20,8,${rnd3(0.03, 0.09)})`;
+    const s = rnd3(60, 220);
     x.save();
-    x.translate(rnd2(0, N), rnd2(0, N));
-    x.rotate(rnd2(0, 6));
+    x.translate(rnd3(0, N), rnd3(0, N));
+    x.rotate(rnd3(0, 6));
     x.fillRect(-s / 2, -s / 3, s, s * 0.66);
     x.restore();
   }
+  if (XMAS) frostBed(x, N);
   const t = new CanvasTexture(c);
   t.colorSpace = SRGBColorSpace;
   t.anisotropy = 8;
@@ -31512,7 +32563,7 @@ var Arena = class {
     scene2.add(this.fil);
     const F = 70, bm = new InstancedMesh(new BoxGeometry(13, 15, 11), std("#1d2324"), F), wm = new InstancedMesh(new PlaneGeometry(9.5, 8), new MeshBasicMaterial({ map: winTex() }), F), o = new Object3D();
     for (let i = 0; i < F; i++) {
-      const row = i % 2, a = (i >> 1) / 35 * TAU + 0.04, r = 98;
+      const row = i % 2, a = (i >> 1) / 35 * TAU2 + 0.04, r = 98;
       o.position.set(Math.cos(a) * r, -1.5 + row * 16.5, Math.sin(a) * r);
       o.lookAt(0, o.position.y, 0);
       o.scale.setScalar(1);
@@ -31521,7 +32572,7 @@ var Arena = class {
       o.translateZ(5.6);
       o.updateMatrix();
       wm.setMatrixAt(i, o.matrix);
-      wm.setColorAt(i, new Color(["#ffb25c", "#ffcf8a", "#58c9cf", "#ff8b45"][i * 7 % 4]).multiplyScalar(rnd2(0.45, 1)));
+      wm.setColorAt(i, new Color((XMAS ? ["#ffb25c", "#ff5a44", "#4fc777", "#ffcf8a"] : ["#ffb25c", "#ffcf8a", "#58c9cf", "#ff8b45"])[i * 7 % 4]).multiplyScalar(rnd3(0.45, 1)));
     }
     scene2.add(bm, wm);
     const fl = new CylinderGeometry(2.1, 2.1, 0.13, 40), win = new CylinderGeometry(1.78, 1.78, 1.02, 40, 1, true), hub = new CylinderGeometry(0.55, 0.55, 1.3, 24, 1, true);
@@ -31539,11 +32590,11 @@ var Arena = class {
     }
     const wt = new CanvasTexture(cv);
     wt.colorSpace = SRGBColorSpace;
-    const hole = new Shape().absarc(0, 0, 2.1, 0, TAU);
-    hole.holes.push(new Path().absarc(0, 0, 0.52, 0, TAU, true));
+    const hole = new Shape().absarc(0, 0, 2.1, 0, TAU2);
+    hole.holes.push(new Path().absarc(0, 0, 0.52, 0, TAU2, true));
     for (let i = 0; i < 6; i++) {
-      const a = i / 6 * TAU;
-      hole.holes.push(new Path().absarc(Math.cos(a) * 1.2, Math.sin(a) * 1.2, 0.36, 0, TAU, true));
+      const a = i / 6 * TAU2;
+      hole.holes.push(new Path().absarc(Math.cos(a) * 1.2, Math.sin(a) * 1.2, 0.36, 0, TAU2, true));
     }
     const flg = new ExtrudeGeometry(hole, { depth: 0.13, bevelEnabled: false, curveSegments: 24 }).rotateX(-Math.PI / 2);
     const mkSpool = (color, y) => {
@@ -31569,9 +32620,9 @@ var Arena = class {
       scene2.add(g);
       const sp = [0, 1, 2].map((k) => {
         const s = mkSpool(FIL[(i * 3 + k * 2) % 8], k * 1.31);
-        s.rotation.y = rnd2(0, 6);
-        s.position.x = rnd2(-0.12, 0.12);
-        s.position.z = rnd2(-0.12, 0.12);
+        s.rotation.y = rnd3(0, 6);
+        s.position.x = rnd3(-0.12, 0.12);
+        s.position.z = rnd3(-0.12, 0.12);
         g.add(s);
         return s;
       });
@@ -31583,9 +32634,19 @@ var Arena = class {
     this.hz = 0;
     this.cool = 0;
     const cross = new Shape([[-0.35, -1], [0.35, -1], [0.35, -0.35], [1, -0.35], [1, 0.35], [0.35, 0.35], [0.35, 1], [-0.35, 1], [-0.35, 0.35], [-1, 0.35], [-1, -0.35], [-0.35, -0.35]].map((p) => new Vector2(...p))), bolt = new Shape([[-0.1, 1.1], [0.6, 1.1], [0.2, 0.3], [0.75, 0.3], [-0.35, -1.15], [-0.05, -0.1], [-0.65, -0.1]].map((p) => new Vector2(...p)));
-    this.kits = [[cross, "#ff8a3c"], [bolt, "#ffd23c"]].map(([s, c]) => {
-      const g = new ExtrudeGeometry(s, { depth: 0.7, bevelEnabled: false }).rotateX(-Math.PI / 2), m = new Mesh(g, std(c, { emissive: c, emissiveIntensity: 0.55 }));
+    this.kits = [[cross, XMAS ? "#f4f1e8" : "#ff8a3c"], [bolt, "#ffd23c"]].map(([s, c], i) => {
+      const g = new ExtrudeGeometry(s, { depth: 0.7, bevelEnabled: false }).rotateX(-Math.PI / 2), m = new Mesh(g, std(c, { emissive: c, emissiveIntensity: XMAS && !i ? 0.08 : 0.55 }));
       m.castShadow = true;
+      if (XMAS) {
+        m.position.y = 1.32;
+        m.scale.set(0.95, 0.6, 0.95);
+        const w = new Group(), b = gift(i);
+        b.castShadow = true;
+        w.add(b, m);
+        w.visible = false;
+        scene2.add(w);
+        return w;
+      }
       m.visible = false;
       scene2.add(m);
       return m;
@@ -31594,6 +32655,7 @@ var Arena = class {
     this.pad.position.y = 0.04;
     this.pad.visible = false;
     scene2.add(this.pad);
+    if (XMAS) this.xmas = decorate(this, scene2, HALF, matchMedia("(pointer:coarse)").matches);
   }
   reset() {
     for (const c of this.covers) {
@@ -31652,6 +32714,7 @@ var Arena = class {
     p.z = Math.max(-m, Math.min(m, p.z));
   }
   update(dt, t, live, fx2, sfx2) {
+    this.xmas?.update(t);
     for (const c of this.covers) {
       c.wob *= Math.exp(-7 * dt);
       c.g.rotation.z = Math.sin(t * 50) * c.wob * 0.04;
@@ -31661,8 +32724,8 @@ var Arena = class {
     if (live && !pk && (this.pkT -= dt) <= 0) {
       let x, z, k = 0;
       do {
-        x = rnd2(-18, 18);
-        z = rnd2(-18, 18);
+        x = rnd3(-18, 18);
+        z = rnd3(-18, 18);
       } while (k++ < 30 && this.covers.some((c) => c.n && Math.hypot(c.x - x, c.z - z) < 5));
       this.pk = { x, z, k: 0, kind: Math.random() < 0.55 ? 0 : 1, s: 0, life: 16 };
       this.pad.visible = true;
@@ -31892,6 +32955,14 @@ var S2 = {
     nz("highpass", 3e3, 7e3, 0.3, 0.16);
   },
   win() {
+    if (XMAS) {
+      let t = 0;
+      for (const [n, d] of [[67, 1], [72, 1], [72, 0.5], [74, 0.5], [72, 0.5], [71, 0.5], [69, 1], [69, 1], [69, 1], [74, 1], [74, 0.5], [76, 0.5], [74, 0.5], [72, 0.5], [71, 1], [67, 2]]) {
+        bell(n, 0.16, { t });
+        t += d * 0.27;
+      }
+      return;
+    }
     [523, 659, 784, 1047].forEach((f, i) => osc("square", f, f, 0.24, 0.12, { t: i * 0.12, lp: 2800 }));
   }
 };
@@ -31905,6 +32976,16 @@ function sfx(n, k) {
   if (t - (last[n] || 0) < gap) return;
   last[n] = t;
   S2[n]?.(k);
+}
+function bell(n, g, o = {}) {
+  const f = 440 * 2 ** ((n - 69) / 12);
+  osc("sine", f * 2, f * 2, 0.55, g, o);
+  osc("triangle", f, f, 0.32, g * 0.55, o);
+  osc("sine", f * 5.4, f * 5.4, 0.12, g * 0.22, o);
+}
+function sleigh(g, o = {}) {
+  nz("highpass", 7200, 9e3, 0.07, g, o);
+  osc("triangle", 4300, 4200, 0.05, g * 0.12, o);
 }
 function beamHum() {
   const g = ac.createGain();
@@ -31960,7 +33041,13 @@ async function renderTrack(ev, dur, score) {
       S2[e.a]?.(e.b);
     }
   }
-  score({ osc: (t, ...a) => {
+  score({ bell: (t, ...a) => {
+    base2 = t;
+    bell(...a);
+  }, sleigh: (t, ...a) => {
+    base2 = t;
+    sleigh(...a);
+  }, osc: (t, ...a) => {
     base2 = t;
     osc(...a);
   }, nz: (t, ...a) => {
@@ -31985,12 +33072,17 @@ function startMusic() {
     }
     if (next < ac.currentTime - 0.5) next = ac.currentTime + 0.05;
     while (next < ac.currentTime + 0.25) {
-      const t = next - ac.currentTime, b = i % 16, r = roots[(i >> 4) % 8], o = { t: Math.max(0, t), out: mus };
+      const t = next - ac.currentTime, b = i % 16, J = XMAS ? (i >> 4) % 24 : 99, xm = J < 16, r = xm ? JROOT[J] : roots[(i >> 4) % 8], o = { t: Math.max(0, t), out: mus };
       if (b % 4 === 0 && inten > 0.2) osc("sine", 150, 42, 0.16, 0.9, o);
       if (b % 8 === 4 && inten > 0.4) nz("bandpass", 1900, 1300, 0.13, 0.55, { ...o, q: 0.8 });
       if (b % 2 === 0 || inten > 0.8) nz("highpass", 8e3, 9e3, 0.03, b % 4 === 2 ? 0.3 : 0.13, o);
       if ([0, 3, 6, 8, 11, 14].includes(b)) osc("sawtooth", F(r), F(r), 0.15, 0.5, { ...o, lp: 420 + inten * 700 });
-      if (inten > 0.55) osc("square", F(r + 24 + arp[i % 8]), F(r + 24 + arp[i % 8]), 0.09, 0.1, { ...o, lp: 2200 });
+      if (xm) {
+        const q2 = JSTEP[J * 16 + b];
+        if (q2) bell(q2[0], 0.3, o);
+      }
+      if (XMAS && b % 2 === 0) sleigh(b % 4 ? 0.16 : 0.3, o);
+      if (inten > 0.55 && !xm) osc("square", F(r + 24 + arp[i % 8]), F(r + 24 + arp[i % 8]), 0.09, 0.1, { ...o, lp: 2200 });
       i++;
       next += st;
     }
@@ -32070,7 +33162,7 @@ var Game = class {
     const n = cg.attributes.position;
     for (let i = 0; i < n.count; i++) {
       const f = i - i % 3, a = Math.atan2(n.getZ(f) + n.getZ(f + 1) + n.getZ(f + 2), n.getX(f) + n.getX(f + 1) + n.getX(f + 2));
-      const c = new Color(Math.floor((a + Math.PI) / 6.2832 * 8 + 0.01) % 2 ? "#efe6d2" : "#e8792b");
+      const c = new Color(Math.floor((a + Math.PI) / 6.2832 * 8 + 0.01) % 2 ? "#efe6d2" : XMAS ? "#c5281f" : "#e8792b");
       col.push(c.r, c.g, c.b);
     }
     cg.setAttribute("color", new Float32BufferAttribute(col, 3));
@@ -32091,12 +33183,18 @@ var Game = class {
   spawn(kind, own2, p, v2, dmg) {
     const key = kind + own2.i, col = own2.m.pal.shot;
     let mesh = this.pool[key].pop();
+    if (!mesh && XMAS && kind === "m") {
+      const map = (this.candy ||= [stripes("#ffffff", "#e0261c", 1, 2), stripes("#ffffff", "#1f9a4c", 1, 2)])[own2.i];
+      mesh = new Mesh(this.geoM, new MeshStandardMaterial({ map, emissive: "#fff", emissiveMap: map, emissiveIntensity: 0.45 }));
+      mesh.scale.setScalar(1.35);
+      this.scene.add(mesh);
+    }
     if (!mesh) {
       mesh = kind === "l" ? new Mesh(this.geoL, new MeshBasicMaterial({ color: new Color(col).lerp(new Color("#fff"), 0.25).multiplyScalar(2.6) })) : new Mesh(this.geoM, new MeshStandardMaterial({ color: own2.m.pal.acc, emissive: own2.m.pal.acc, emissiveIntensity: 0.5 }));
       this.scene.add(mesh);
     }
     mesh.visible = true;
-    this.shots.push({ kind, key, own: own2, tgt: own2.op, p: p.clone(), v: v2.clone(), dmg, life: kind === "l" ? 1.3 : 4.2, mesh, lock: true, t: 0, seed: rnd(-1, 1), sm: 0 });
+    this.shots.push({ kind, key, own: own2, tgt: own2.op, p: p.clone(), v: v2.clone(), dmg, life: kind === "l" ? 1.3 : 4.2, mesh, lock: true, t: 0, seed: rnd2(-1, 1), sm: 0 });
   }
   kill(s) {
     s.mesh.visible = false;
@@ -32160,13 +33258,18 @@ var Game = class {
       this.scene.attach(me);
       const pc = ce.clone().multiplyScalar(S).applyQuaternion(me.quaternion).add(me.position), out = pc.clone().sub(c).setY(0).normalize();
       const pil = me === m.pilot;
-      this.wreck.push({ m: me, ce: ce.multiplyScalar(S), p: pc, v: pil ? V2(dir.x * 3, 19, dir.z * 3) : me.userData.shard ? pc.clone().sub(c).normalize().multiplyScalar(rnd(9, 17)).add(V2(dir.x * 7, rnd(3, 8), dir.z * 7)) : V2(out.x * rnd(3, 9) + dir.x * 6, rnd(5, 14), out.z * rnd(3, 9) + dir.z * 6), w: V2(rnd(-7, 7), rnd(-7, 7), rnd(-7, 7)), r: Math.max(0.12, Math.min(sz.x, sz.y, sz.z) * S * 0.5), pil, f });
+      this.wreck.push({ m: me, ce: ce.multiplyScalar(S), p: pc, v: pil ? V2(dir.x * 3, 19, dir.z * 3) : me.userData.shard ? pc.clone().sub(c).normalize().multiplyScalar(rnd2(9, 17)).add(V2(dir.x * 7, rnd2(3, 8), dir.z * 7)) : V2(out.x * rnd2(3, 9) + dir.x * 6, rnd2(5, 14), out.z * rnd2(3, 9) + dir.z * 6), w: V2(rnd2(-7, 7), rnd2(-7, 7), rnd2(-7, 7)), r: Math.max(0.12, Math.min(sz.x, sz.y, sz.z) * S * 0.5), pil, f });
     }
     this.fx.boom(c, 2.6, "#ff8a35");
     this.fx.debris(c, m.pal.main, 50, 14, 0.3);
     this.fx.debris(c, m.pal.limb, 40, 13, 0.28);
     this.fx.debris(c, m.pal.acc, 26, 14, 0.26);
     this.fx.ring(c, "#ffe2b0", 1, 16, 0.8);
+    if (XMAS) {
+      this.fx.debris(c, "#ffffff", 44, 15, 0.22);
+      this.fx.debris(c, "#2c7a45", 22, 14, 0.26);
+      this.fx.puff(c, 8, 2.6, "#eef4f8");
+    }
     this.fx.shake = 1.1;
     sfx("big");
     this.koF = f;
@@ -32284,9 +33387,9 @@ var Game = class {
           f.heat += 4.3;
           f.cool = 0.45;
           const p = m.at(m.muz, t12), lead = clamp2(dist / 52, 0, 0.5) * 0.35, q2 = op.chest(t22);
-          q2.x += op.vel.x * lead + rnd(-0.45, 0.45);
-          q2.z += op.vel.z * lead + rnd(-0.45, 0.45);
-          q2.y += rnd(-0.45, 0.5);
+          q2.x += op.vel.x * lead + rnd2(-0.45, 0.45);
+          q2.z += op.vel.z * lead + rnd2(-0.45, 0.45);
+          q2.y += rnd2(-0.45, 0.5);
           this.spawn("l", f, p, q2.sub(p).normalize().multiplyScalar(52), 11);
           m.a.rec = 1;
           fx2.glow.emit(p, t3.set(0, 0, 0), 1.9, 0.07, m.pal.shot, { alpha: 1.5 });
@@ -32378,8 +33481,8 @@ var Game = class {
       f.heat = Math.max(0, f.heat - 100 / f.openT * dt);
       if (Math.random() < 0.5) {
         const p = m.at(m.cabin, t12);
-        p.y += rnd(-0.3, 0.6);
-        fx2.smoke.emit(p, t22.set(Math.sin(f.yaw) * 3 + rnd(-1, 1), 3, Math.cos(f.yaw) * 3 + rnd(-1, 1)), 0.8, 0.9, "#f4ead8", { grow: 2.4, alpha: 0.4, drag: 1.5, up: 2 });
+        p.y += rnd2(-0.3, 0.6);
+        fx2.smoke.emit(p, t22.set(Math.sin(f.yaw) * 3 + rnd2(-1, 1), 3, Math.cos(f.yaw) * 3 + rnd2(-1, 1)), 0.8, 0.9, "#f4ead8", { grow: 2.4, alpha: 0.4, drag: 1.5, up: 2 });
       }
       if (f.st > f.openT) {
         f.heat = 0;
@@ -32391,7 +33494,7 @@ var Game = class {
       turn(2.6);
       const p = m.at(m.port, t12);
       if (Math.random() < 0.9) {
-        const a = rnd(0, 6.28), r = rnd(1.6, 3), q2 = t22.set(Math.cos(a) * r, Math.sin(a) * r, rnd(0, 1.2)).applyAxisAngle(UP2, f.yaw).add(p);
+        const a = rnd2(0, 6.28), r = rnd2(1.6, 3), q2 = t22.set(Math.cos(a) * r, Math.sin(a) * r, rnd2(0, 1.2)).applyAxisAngle(UP2, f.yaw).add(p);
         fx2.glow.emit(q2, t3.copy(p).sub(q2).multiplyScalar(4.2), 0.55, 0.24, m.pal.shot, { drag: 0, alpha: 1.5 });
       }
       if (f.st > (f.counter ? 0.4 : 0.85)) {
@@ -32417,7 +33520,7 @@ var Game = class {
     }
     if (f.q > 0 && active && (f.qT -= dt) <= 0) {
       f.qT = 0.075;
-      const n = m.tanks[f.q % 2], p = m.at(n, t12), sd2 = f.q % 2 ? -1 : 1, v2 = V2(-fzn * sd2 * rnd(3, 9), rnd(9, 13), fxn * sd2 * rnd(3, 9)).addScaledVector(t22.set(fxn, 0, fzn), rnd(0, 5));
+      const n = m.tanks[f.q % 2], p = m.at(n, t12), sd3 = f.q % 2 ? -1 : 1, v2 = V2(-fzn * sd3 * rnd2(3, 9), rnd2(9, 13), fxn * sd3 * rnd2(3, 9)).addScaledVector(t22.set(fxn, 0, fzn), rnd2(0, 5));
       this.spawn("m", f, p, v2, 25);
       f.q--;
       sfx("missile");
@@ -32432,7 +33535,7 @@ var Game = class {
     this.arena.push(f.pos, K.R);
     if (f.hp < 350 && Math.random() < (f.hp < 180 ? 0.35 : 0.15)) {
       m.at(m.tanks[Math.random() < 0.5 ? 0 : 1], t12);
-      fx2.smoke.emit(t12, t22.set(rnd(-0.5, 0.5), 2, rnd(-0.5, 0.5)), 0.5, 1, "#3a322d", { grow: 1.6, alpha: 0.5, drag: 0.5, up: 1 });
+      fx2.smoke.emit(t12, t22.set(rnd2(-0.5, 0.5), 2, rnd2(-0.5, 0.5)), 0.5, 1, "#3a322d", { grow: 1.6, alpha: 0.5, drag: 0.5, up: 1 });
       if (Math.random() < 0.2) fx2.sparkBurst(t12, "#ffc060", 3, 6);
     }
     const pk = this.arena.pk;
@@ -32530,8 +33633,8 @@ var Game = class {
     this.fx.beams[0].set(pa, m, r * (0.75 + c.p * 0.6), a.m.pal.shot, dt);
     this.fx.beams[1].set(pb, m, r * (1.35 - c.p * 0.6), b.m.pal.shot, dt);
     const z = t12.set(0, 0, 0);
-    this.fx.glow.emit(m, z, rnd(6, 9) * c.amp, 0.07, "#fff4dc", { alpha: 1 });
-    this.fx.glow.emit(m, z, rnd(8, 13), 0.07, Math.random() < 0.5 ? a.m.pal.shot : b.m.pal.shot, { alpha: 0.7 });
+    this.fx.glow.emit(m, z, rnd2(6, 9) * c.amp, 0.07, "#fff4dc", { alpha: 1 });
+    this.fx.glow.emit(m, z, rnd2(8, 13), 0.07, Math.random() < 0.5 ? a.m.pal.shot : b.m.pal.shot, { alpha: 0.7 });
     this.fx.sparkBurst(m, Math.random() < 0.5 ? a.m.pal.shot : b.m.pal.shot, 5, 19);
     if (Math.random() < 6 * dt) this.fx.ring(m, "#ffe9c4", 1, 8, 0.35, false, t22.set(dx / d, 0, dz / d));
     if (Math.random() < 0.25) this.fx.puff(t22.set(m.x, 0.3, m.z), 1, 2, "#c9a877", 7, 0.35);
@@ -32575,7 +33678,7 @@ var Game = class {
         } else s.v.y -= 9 * dt;
         if ((s.sm -= dt) <= 0) {
           s.sm = 0.028;
-          this.fx.smoke.emit(s.p, t12.set(rnd(-0.3, 0.3), 0.3, rnd(-0.3, 0.3)), 0.32, 0.55, "#eadfcb", { grow: 1.3, alpha: 0.5 });
+          this.fx.smoke.emit(s.p, t12.set(rnd2(-0.3, 0.3), 0.3, rnd2(-0.3, 0.3)), 0.32, 0.55, "#eadfcb", { grow: 1.3, alpha: 0.5 });
           this.fx.glow.emit(s.p, t12, 0.8, 0.08, "#ff9a3c");
         }
       }
@@ -32676,7 +33779,7 @@ var Game = class {
 };
 
 // ../../meshy/mecha-duel/src/ai.js
-var rnd3 = (a, b) => a + Math.random() * (b - a);
+var rnd4 = (a, b) => a + Math.random() * (b - a);
 var LV = [
   { react: 0.55, dodge: 0.25, mash: 3.6, counter: 0.35, heat: 96, duty: 0.5, claw: 0.3, cover: 0.2 },
   { react: 0.3, dodge: 0.55, mash: 5.6, counter: 0.7, heat: 84, duty: 0.72, claw: 0.6, cover: 0.6 },
@@ -32708,13 +33811,13 @@ var AI = class {
       return { mx: 0, my: 0, laser: false, take: () => false, mash: n };
     }
     if (this.t <= 0) {
-      this.t = rnd3(0.6, 1.9);
+      this.t = rnd4(0.6, 1.9);
       this.dir = Math.random() < 0.5 ? -1 : 1;
-      this.range = rnd3(8, 18);
+      this.range = rnd4(8, 18);
     }
     if (this.burst <= 0) {
       this.fire = !this.fire;
-      this.burst = this.fire ? rnd3(0.6, 1.9) : rnd3(0.2, 1.1) * (1.6 - p.duty);
+      this.burst = this.fire ? rnd4(0.6, 1.9) : rnd4(0.2, 1.1) * (1.6 - p.duty);
       if (f.heat > p.heat) this.fire = false;
     }
     const los = !g.arena.blocked(f.pos.x, f.pos.z, op.pos.x, op.pos.z);
@@ -32741,7 +33844,7 @@ var AI = class {
       else my = -0.5;
     }
     if (this.th <= 0) {
-      this.th = p.react * rnd3(0.7, 1.3);
+      this.th = p.react * rnd4(0.7, 1.3);
       const r = Math.random;
       W2.dash = W2.claw = W2.missile = W2.ult = false;
       const beam = op.state === "charge" || op.state === "fire";
@@ -32866,6 +33969,7 @@ var D3 = MathUtils.damp;
 var clamp3 = MathUtils.clamp;
 var TOUCH2 = matchMedia("(pointer:coarse)").matches;
 if (TOUCH2) document.body.classList.add("touch");
+if (XMAS) document.body.classList.add("xmas");
 await new Promise((r) => setTimeout(r, 30));
 await loadParts();
 var R2 = new WebGLRenderer({ canvas: $("#c"), antialias: false, powerPreference: "high-performance" });
@@ -32876,7 +33980,7 @@ R2.toneMappingExposure = 0.92;
 var scene = new Scene();
 var arena = new Arena(scene, R2);
 var fx = new FX2(scene);
-var game = new Game(scene, arena, fx, PALS.map((p) => new Model(p)));
+var game = new Game(scene, arena, fx, PALS.map((p, i) => new Model(p, i)));
 var input = new Input($("#c"));
 if (TOUCH2) arena.sun.shadow.mapSize.set(1024, 1024);
 var mk = () => ({ cam: new PerspectiveCamera(50, 1, 0.1, 420), p: V3(0, 6, 20), l: V3(0, 3, 0), init: false });
@@ -32916,7 +34020,7 @@ var View = class extends Pass {
     r.setRenderTarget(rd);
     r.clear();
     hideCovers(act);
-    fx.smoke.mat.uniforms.h.value = fx.glow.mat.uniforms.h.value = rd.height / (2 * Math.tan(act.cam.fov * Math.PI / 360));
+    fx.smoke.mat.uniforms.h.value = fx.glow.mat.uniforms.h.value = (arena.xmas?.snow || fx.glow.mat).uniforms.h.value = rd.height / (2 * Math.tan(act.cam.fov * Math.PI / 360));
     r.render(scene, act.cam);
   }
 };
@@ -33220,7 +34324,7 @@ function flow(rdt) {
     }
   }
 }
-var sd = $$(".side").map((s) => ({ hp: s.querySelector(".bar b"), lag: s.querySelector(".bar u"), en: s.querySelector(".en b"), eb: s.querySelector(".en"), pips: [...s.querySelectorAll(".pips i")] }));
+var sd2 = $$(".side").map((s) => ({ hp: s.querySelector(".bar b"), lag: s.querySelector(".bar u"), en: s.querySelector(".en b"), eb: s.querySelector(".en"), pips: [...s.querySelectorAll(".pips i")] }));
 var show = (e, on2) => {
   e.style.display = on2 ? "" : "none";
 };
@@ -33236,7 +34340,7 @@ function hud(rdt) {
   hurt = D3(hurt, 0, 4, rdt);
   $("#hurt").style.opacity = hurt * 0.75;
   game.f.forEach((f, i) => {
-    const s = sd[i];
+    const s = sd2[i];
     s.hp.style.transform = `scaleX(${f.hp / K.HP})`;
     s.lag.style.transform = `scaleX(${f.lag / K.HP})`;
     s.en.style.transform = `scaleX(${f.energy / 100})`;
@@ -33446,7 +34550,7 @@ requestAnimationFrame((t) => {
   last2 = t;
   frame(t);
 });
-window.__g = { game, input, start, tick, fx, arena, R: R2, comp, get act() {
+window.__g = { jingle: XMAS && { JSTEP, JROOT }, game, input, start, tick, fx, arena, R: R2, comp, get act() {
   return act;
 }, get held() {
   return held;
